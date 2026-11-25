@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<!--
+  Μορφοποίηση Συνδέσμων eFront
+  Program Architect: George Petrakis
+  Copyright (C) 2026 George Petrakis
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Μορφοποίηση Συνδέσμων eFront</title>
+  <meta name="description" content="Αυτόνομο εργαλείο επεξεργασίας HTML για εκπαιδευτικούς του eFront LMS — αυτόματη ρύθμιση ανοίγματος σε νέα καρτέλα και μπλε χρώματος σε όλους τους συνδέσμους." />
+  <meta property="og:title" content="Μορφοποίηση Συνδέσμων eFront" />
+  <meta property="og:description" content="Αυτόνομο εργαλείο επεξεργασίας HTML για εκπαιδευτικούς του eFront LMS — αυτόματη ρύθμιση ανοίγματος σε νέα καρτέλα και μπλε χρώματος σε όλους τους συνδέσμους." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --bg-code: #fcfdff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-ring: rgba(29, 78, 216, 0.25);
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color-scheme: light;
+    }
+
+    html.dark {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #283548;
+      --bg-code: #0d1526;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-ring: rgba(59, 130, 246, 0.35);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --warning: #f59e0b;
+      --danger: #f87171;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html.dark body {
+      letter-spacing: 0.005em;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: var(--text-primary);
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .brand-version {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      width: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      color: var(--text-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                  color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      border-color: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-primary.is-copied {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .main-container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    /* Options Bar */
+    .options-bar {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .options-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .option-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .option-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .option-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .color-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 2px;
+    }
+
+    .color-picker {
+      width: 32px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      cursor: pointer;
+    }
+
+    .color-hex-input {
+      width: 82px;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-code);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .color-hex-input:disabled,
+    .color-picker:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .color-reset-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      font-size: 12.5px;
+      color: var(--accent);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .color-reset-btn:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .color-reset-btn[hidden] {
+      display: none;
+    }
+
+    /* Status Summary Bar (Unboxed, clean typography) */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px;
+      min-height: 28px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .status-strip.state-modified .status-icon {
+      color: var(--accent);
+    }
+
+    .status-strip.state-clean .status-icon {
+      color: var(--success);
+    }
+
+    .status-strip.state-notice .status-icon {
+      color: var(--warning);
+    }
+
+    .status-strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .status-sep {
+      color: var(--border-strong);
+      margin: 0 2px;
+    }
+
+    .inline-feedback {
+      font-size: 13px;
+      color: var(--warning);
+      font-weight: 500;
+    }
+
+    .inline-feedback[hidden] {
+      display: none;
+    }
+
+    /* Two-Column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .pane {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-height: 60px;
+    }
+
+    .pane-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    /* Segmented View Switcher */
+    .segmented-tabs {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .seg-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .seg-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-tab[aria-selected="true"] {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-tab svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .pane-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 410px;
+    }
+
+    .code-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 410px;
+      padding: 16px;
+      border: none;
+      resize: vertical;
+      background-color: var(--bg-code);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      tab-size: 2;
+      outline: none;
+    }
+
+    .code-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .code-textarea:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--accent-ring);
+    }
+
+    .code-textarea[readonly] {
+      cursor: text;
+    }
+
+    .pane-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-surface);
+    }
+
+    /* Preview Container */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 410px;
+      background-color: var(--bg-subtle);
+    }
+
+    .preview-panel[hidden] {
+      display: none;
+    }
+
+    .preview-notice {
+      padding: 8px 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preview-frame-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      min-height: 360px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      flex: 1;
+      min-height: 340px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: #ffffff;
+    }
+
+    .preview-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--text-muted);
+      font-size: 14px;
+      gap: 8px;
+    }
+
+    .preview-empty[hidden] {
+      display: none;
+    }
+
+    .preview-empty svg {
+      width: 28px;
+      height: 28px;
+      opacity: 0.55;
+    }
+
+    /* Collapsible Link Details */
+    .details-section {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .details-section[hidden] {
+      display: none;
+    }
+
+    .details-summary {
+      padding: 13px 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+      user-select: none;
+    }
+
+    .details-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .details-summary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .details-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      transition: transform 150ms ease;
+    }
+
+    .details-section[open] .details-chevron {
+      transform: rotate(180deg);
+    }
+
+    .details-table-wrap {
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .details-table th {
+      padding: 10px 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .details-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+
+    .details-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .details-url {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      max-width: 380px;
+    }
+
+    .details-status-mod {
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .details-status-ok {
+      color: var(--success);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .details-changes {
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+
+    /* About Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-color: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      opacity: 1;
+      transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.dark .modal-backdrop {
+      background-color: rgba(2, 6, 23, 0.72);
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      transform: translateY(0);
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.dark .modal-dialog {
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .modal-version {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+    }
+
+    .about-list {
+      margin: 0;
+      padding: 0;
+    }
+
+    .about-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .about-row:first-child {
+      padding-top: 2px;
+    }
+
+    .about-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .about-term {
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .about-value {
+      margin: 0;
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .about-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .about-link:hover {
+      text-decoration: underline;
+    }
+
+    .about-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    .about-link svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Visually Hidden */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pane {
+        min-height: 380px;
+      }
+
+      .pane-body,
+      .code-textarea,
+      .preview-panel {
+        min-height: 290px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 12px 16px;
+        gap: 12px;
+      }
+
+      .brand {
+        font-size: 15.5px;
+      }
+
+      .main-container {
+        padding: 16px 16px 24px;
+      }
+
+      .options-bar {
+        padding: 14px 16px;
+      }
+
+      .options-group {
+        gap: 14px;
+      }
+
+      .btn {
+        min-height: 44px;
+      }
+
+      .btn-sm {
+        min-height: 40px;
+      }
+
+      .btn-icon {
+        width: 40px;
+        min-width: 40px;
+        min-height: 40px;
+      }
+
+      .about-row {
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .about-value {
+        text-align: left;
+      }
+
+      .hide-xs {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <div class="brand-text">
+            <h1 class="brand">Μορφοποίηση Συνδέσμων eFront</h1>
+            <span class="brand-version">Έκδοση <span data-app-version>0.1</span></span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="loadSampleBtn" class="btn btn-sm btn-ghost" title="Φόρτωση ενδεικτικού κώδικα HTML από eFront για δοκιμή">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Παράδειγμα</span>
+          </button>
+          <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-pressed="false" title="Εναλλαγή φωτεινού / σκούρου θέματος">
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span id="themeToggleLabel" class="hide-xs">Σκούρο θέμα</span>
+          </button>
+          <button
+            type="button"
+            id="aboutBtn"
+            class="btn btn-ghost btn-icon"
+            aria-label="Πληροφορίες εφαρμογής"
+            aria-haspopup="dialog"
+            aria-controls="aboutModalBackdrop"
+            title="Πληροφορίες εφαρμογής"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Options Bar -->
+      <section class="options-bar" aria-label="Ρυθμίσεις επεξεργασίας συνδέσμων">
+        <div class="options-group">
+          <label class="option-item" title="Προσθέτει target=&quot;_blank&quot; και rel=&quot;noopener noreferrer&quot; σε κάθε σύνδεσμο χωρίς διπλοεγγραφές">
+            <input type="checkbox" id="optNewTab" checked />
+            <span class="option-label">Άνοιγμα σε νέα καρτέλα <span class="option-code">(target="_blank")</span></span>
+          </label>
+
+          <div class="option-item">
+            <input type="checkbox" id="optBlueColor" checked aria-labelledby="optBlueColorLabel" />
+            <label for="optBlueColor" id="optBlueColorLabel" class="option-label" title="Εφαρμόζει το επιλεγμένο χρώμα στον σύνδεσμο και καθαρίζει τυχόν εσωτερικά span που το επικαλύπτουν">
+              Μπλε χρώμα συνδέσμων
+            </label>
+            <div class="color-controls">
+              <input type="color" id="colorPicker" class="color-picker" value="#0000FF" aria-label="Επιλογή χρώματος συνδέσμων" title="Επιλογή απόχρωσης συνδέσμων" />
+              <input type="text" id="colorHexInput" class="color-hex-input" value="#0000FF" maxlength="7" spellcheck="false" aria-label="Κωδικός χρώματος HEX" title="Κωδικός χρώματος σε δεκαεξαδική μορφή (π.χ. #0000FF)" />
+              <button type="button" id="resetColorBtn" class="color-reset-btn" hidden title="Επαναφορά στο προεπιλεγμένο μπλε #0000FF">Επαναφορά</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="processBtn" class="btn btn-sm" title="Εκτέλεση επεξεργασίας στον κώδικα HTML">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Επεξεργασία Κώδικα</span>
+        </button>
+      </section>
+
+      <!-- Status Summary Bar -->
+      <div id="statusStrip" class="status-strip" role="status" aria-live="polite">
+        <div class="status-main">
+          <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span id="statusText">Επικολλήστε κώδικα HTML από τον επεξεργαστή του eFront για αυτόματη επεξεργασία.</span>
+        </div>
+        <span id="clipboardFeedback" class="inline-feedback" hidden></span>
+      </div>
+
+      <!-- Main Split Workspace -->
+      <section class="workspace-grid" aria-label="Περιοχή επεξεργασίας κώδικα HTML">
+        <!-- Input Pane -->
+        <div class="pane">
+          <div class="pane-header">
+            <label for="inputHtml" class="pane-title">Επικόλληση κώδικα HTML από eFront</label>
+            <div class="pane-actions">
+              <button type="button" id="pasteBtn" class="btn btn-sm" title="Επικόλληση HTML από το πρόχειρο">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+                <span>Επικόλληση από Πρόχειρο</span>
+              </button>
+              <button type="button" id="clearBtn" class="btn btn-sm btn-ghost" title="Καθαρισμός πεδίων εισόδου και εξόδου">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                </svg>
+                <span>Καθαρισμός</span>
+              </button>
+            </div>
+          </div>
+          <div class="pane-body">
+            <textarea
+              id="inputHtml"
+              class="code-textarea"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="Επικολλήστε εδώ τον πηγαίο κώδικα HTML από το eFront (π.χ. <p>Δείτε τον <a href=&quot;https://example.gr&quot;>οδηγό</a>.</p>)..."
+            ></textarea>
+          </div>
+          <div class="pane-footer">
+            <span id="inputMeta">0 χαρακτήρες · 0 γραμμές</span>
+            <span>Αυτόματη ζωντανή επεξεργασία</span>
+          </div>
+        </div>
+
+        <!-- Output & Preview Pane -->
+        <div class="pane">
+          <div class="pane-header">
+            <div class="segmented-tabs" role="tablist" aria-label="Προβολή αποτελέσματος">
+              <button
+                type="button"
+                id="tabCode"
+                class="seg-tab"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panelCode"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span>Έτοιμος κώδικας HTML</span>
+              </button>
+              <button
+                type="button"
+                id="tabPreview"
+                class="seg-tab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panelPreview"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>Προεπισκόπηση</span>
+              </button>
+            </div>
+
+            <div class="pane-actions">
+              <button type="button" id="copyBtn" class="btn btn-primary btn-sm" disabled title="Αντιγραφή έτοιμου κώδικα HTML στο πρόχειρο">
+                <svg id="copyIconDefault" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <svg id="copyIconCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span id="copyBtnLabel">Αντιγραφή Κώδικα</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Code Output Panel -->
+          <div id="panelCode" class="pane-body" role="tabpanel" aria-labelledby="tabCode">
+            <label for="outputHtml" class="sr-only">Έτοιμος κώδικας HTML</label>
+            <textarea
+              id="outputHtml"
+              class="code-textarea"
+              readonly
+              spellcheck="false"
+              placeholder="Ο επεξεργασμένος κώδικας HTML θα εμφανιστεί εδώ έτοιμος για αντιγραφή στο eFront..."
+            ></textarea>
+          </div>
+
+          <!-- Live Sandboxed Visual Preview Panel -->
+          <div id="panelPreview" class="preview-panel" role="tabpanel" aria-labelledby="tabPreview" hidden>
+            <div class="preview-notice">
+              <span>Ασφαλής προεπισκόπηση (sandbox) σε λευκό φόντο όπως στο eFront — οι σύνδεσμοι δοκιμάζονται σε νέα καρτέλα.</span>
+            </div>
+            <div id="previewEmpty" class="preview-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <span>Επικολλήστε κώδικα HTML αριστερά για να δείτε την οπτική προεπισκόπηση.</span>
+            </div>
+            <div id="previewFrameWrap" class="preview-frame-wrap" hidden>
+              <iframe
+                id="previewFrame"
+                class="preview-frame"
+                title="Οπτική προεπισκόπηση επεξεργασμένου κώδικα HTML"
+                sandbox="allow-popups allow-popups-to-escape-sandbox"
+                referrerpolicy="no-referrer"
+              ></iframe>
+            </div>
+          </div>
+
+          <div class="pane-footer">
+            <span id="outputMeta">0 χαρακτήρες · 0 γραμμές</span>
+            <span>Μόνο για ανάγνωση</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Optional Collapsible Link Inspection Details -->
+      <details id="linkDetails" class="details-section" hidden>
+        <summary class="details-summary">
+          <span id="linkDetailsTitle">Ανάλυση συνδέσμων</span>
+          <svg class="details-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </summary>
+        <div class="details-table-wrap">
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Κείμενο συνδέσμου</th>
+                <th>Διεύθυνση (href)</th>
+                <th>Κατάσταση</th>
+                <th>Ενέργειες</th>
+              </tr>
+            </thead>
+            <tbody id="linkDetailsBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <!-- About / Info Modal Dialog -->
+  <div id="aboutModalBackdrop" class="modal-backdrop" hidden>
+    <div
+      id="aboutModal"
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="aboutModalTitle"
+      aria-describedby="aboutModalDesc"
+    >
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <div>
+            <h2 id="aboutModalTitle" class="modal-title">Μορφοποίηση Συνδέσμων eFront</h2>
+            <p class="modal-version">Έκδοση <span data-app-version>0.1</span></p>
+          </div>
+        </div>
+        <button type="button" id="aboutCloseIconBtn" class="btn btn-ghost btn-icon" aria-label="Κλείσιμο παραθύρου πληροφοριών" title="Κλείσιμο">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body" id="aboutModalDesc">
+        <dl class="about-list">
+          <div class="about-row">
+            <dt class="about-term">Program Architect</dt>
+            <dd class="about-value">George Petrakis</dd>
+          </div>
+          <div class="about-row">
+            <dt class="about-term">Copyright</dt>
+            <dd class="about-value">&copy; 2026 George Petrakis</dd>
+          </div>
+          <div class="about-row">
+            <dt class="about-term">Άδεια Χρήσης</dt>
+            <dd class="about-value">
+              <a
+                href="https://www.gnu.org/licenses/gpl-3.0.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="about-link"
+              >
+                <span>GNU GPLv3</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="aboutCloseBtn" class="btn btn-sm">Κλείσιμο</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * ΕΚΔΟΣΗ ΕΦΑΡΜΟΓΗΣ (APPLICATION VERSION)
+     * -------------------------------------------------------------------------
+     * Αλλάξτε καρφωτά την τιμή της σταθεράς APP_VERSION παρακάτω ώστε να
+     * ενημερωθεί αυτόματα η έκδοση στην επικεφαλίδα και στο παράθυρο πληροφοριών.
+     * ========================================================================= */
+    const APP_VERSION = '0.1';
+
+    (function () {
+      'use strict';
+
+      var DEFAULT_COLOR = '#0000FF';
+      var THEME_STORAGE_KEY = 'efront-link-formatter-theme';
+
+      // DOM elements
+      var inputEl = document.getElementById('inputHtml');
+      var outputEl = document.getElementById('outputHtml');
+      var optNewTabEl = document.getElementById('optNewTab');
+      var optBlueColorEl = document.getElementById('optBlueColor');
+      var colorPickerEl = document.getElementById('colorPicker');
+      var colorHexInputEl = document.getElementById('colorHexInput');
+      var resetColorBtn = document.getElementById('resetColorBtn');
+      var processBtn = document.getElementById('processBtn');
+      var pasteBtn = document.getElementById('pasteBtn');
+      var clearBtn = document.getElementById('clearBtn');
+      var copyBtn = document.getElementById('copyBtn');
+      var copyBtnLabel = document.getElementById('copyBtnLabel');
+      var copyIconDefault = document.getElementById('copyIconDefault');
+      var copyIconCheck = document.getElementById('copyIconCheck');
+      var loadSampleBtn = document.getElementById('loadSampleBtn');
+      var themeToggleBtn = document.getElementById('themeToggleBtn');
+      var themeToggleLabel = document.getElementById('themeToggleLabel');
+      var themeIconMoon = document.getElementById('themeIconMoon');
+      var themeIconSun = document.getElementById('themeIconSun');
+
+      var statusStrip = document.getElementById('statusStrip');
+      var statusText = document.getElementById('statusText');
+      var clipboardFeedback = document.getElementById('clipboardFeedback');
+      var inputMeta = document.getElementById('inputMeta');
+      var outputMeta = document.getElementById('outputMeta');
+
+      var tabCode = document.getElementById('tabCode');
+      var tabPreview = document.getElementById('tabPreview');
+      var panelCode = document.getElementById('panelCode');
+      var panelPreview = document.getElementById('panelPreview');
+      var previewEmpty = document.getElementById('previewEmpty');
+      var previewFrameWrap = document.getElementById('previewFrameWrap');
+      var previewFrame = document.getElementById('previewFrame');
+
+      var linkDetails = document.getElementById('linkDetails');
+      var linkDetailsTitle = document.getElementById('linkDetailsTitle');
+      var linkDetailsBody = document.getElementById('linkDetailsBody');
+
+      var aboutBtn = document.getElementById('aboutBtn');
+      var aboutModalBackdrop = document.getElementById('aboutModalBackdrop');
+      var aboutModal = document.getElementById('aboutModal');
+      var aboutCloseIconBtn = document.getElementById('aboutCloseIconBtn');
+      var aboutCloseBtn = document.getElementById('aboutCloseBtn');
+
+      var copyResetTimer = null;
+      var feedbackTimer = null;
+      var activeTab = 'code';
+
+      // Canvas helper for accurate, offline CSS color normalization (e.g., "blue", "#00f", "rgb(0,0,255)" -> "#0000FF")
+      var colorProbeCtx = (function () {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 1;
+          canvas.height = 1;
+          return canvas.getContext('2d');
+        } catch (e) {
+          return null;
+        }
+      })();
+
+      function normalizeCssColor(rawValue) {
+        if (!rawValue || typeof rawValue !== 'string') return null;
+        var cleaned = rawValue.replace(/!important/gi, '').trim();
+        if (!cleaned) return null;
+
+        // Fast-path exact 3-digit or 6-digit hex
+        var hexMatch = cleaned.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (hexMatch) {
+          var h = hexMatch[1];
+          if (h.length === 3) {
+            return ('#' + h[0] + h[0] + h[1] + h[1] + h[2] + h[2]).toUpperCase();
+          }
+          return ('#' + h).toUpperCase();
+        }
+
+        if (!colorProbeCtx) return cleaned.toLowerCase();
+
+        // Validate against two sentinels to detect invalid CSS color strings
+        colorProbeCtx.fillStyle = '#010203';
+        colorProbeCtx.fillStyle = cleaned;
+        var firstPass = colorProbeCtx.fillStyle;
+
+        colorProbeCtx.fillStyle = '#040506';
+        colorProbeCtx.fillStyle = cleaned;
+        var secondPass = colorProbeCtx.fillStyle;
+
+        if (firstPass !== secondPass) {
+          return null;
+        }
+
+        if (/^#[0-9a-f]{6}$/i.test(firstPass)) {
+          return firstPass.toUpperCase();
+        }
+        return firstPass.toLowerCase();
+      }
+
+      /**
+       * Parse an inline style string into an array of { name, value } declarations,
+       * respecting quotes and parentheses so url(...) or content strings don't split on ';'.
+       */
+      function parseInlineStyle(styleStr) {
+        var declarations = [];
+        if (!styleStr || !styleStr.trim()) return declarations;
+
+        var parts = [];
+        var current = '';
+        var inQuote = null;
+        var parenDepth = 0;
+
+        for (var i = 0; i < styleStr.length; i++) {
+          var ch = styleStr[i];
+          if (inQuote) {
+            current += ch;
+            if (ch === inQuote && styleStr[i - 1] !== '\\') {
+              inQuote = null;
+            }
+          } else {
+            if (ch === '"' || ch === "'") {
+              inQuote = ch;
+              current += ch;
+            } else if (ch === '(') {
+              parenDepth++;
+              current += ch;
+            } else if (ch === ')') {
+              if (parenDepth > 0) parenDepth--;
+              current += ch;
+            } else if (ch === ';' && parenDepth === 0) {
+              parts.push(current);
+              current = '';
+            } else {
+              current += ch;
+            }
+          }
+        }
+        if (current.trim()) {
+          parts.push(current);
+        }
+
+        for (var j = 0; j < parts.length; j++) {
+          var part = parts[j].trim();
+          if (!part) continue;
+          var colonIdx = part.indexOf(':');
+          if (colonIdx === -1) continue;
+          var propName = part.slice(0, colonIdx).trim();
+          var propValue = part.slice(colonIdx + 1).trim();
+          if (!propName || !propValue) continue;
+          declarations.push({ name: propName, value: propValue });
+        }
+
+        return declarations;
+      }
+
+      function serializeInlineStyle(declarations) {
+        if (!declarations.length) return '';
+        return declarations
+          .map(function (decl) {
+            return decl.name + ': ' + decl.value + ';';
+          })
+          .join(' ');
+      }
+
+      /**
+       * Safely parse either an HTML fragment (including table-row fragments) or a full HTML document
+       * using the browser's native DOMParser('text/html').
+       */
+      function parseHtmlInput(rawHtml) {
+        var parser = new DOMParser();
+        var trimmed = rawHtml.trim();
+
+        // Full HTML document detection
+        if (/^(?:<!doctype\b|<html\b)/i.test(trimmed) || /<body\b/i.test(trimmed)) {
+          var doctypeMatch = rawHtml.match(/^\s*(<!doctype[^>]*>\s*)/i);
+          var docFull = parser.parseFromString(rawHtml, 'text/html');
+          return {
+            mode: 'document',
+            doctypePrefix: doctypeMatch ? doctypeMatch[1] : '',
+            container: docFull.documentElement,
+            doc: docFull
+          };
+        }
+
+        // Table-specific fragment wrappers so <tr>/<td>/<tbody> are not stripped by HTML5 parser
+        if (/^<(?:td|th)\b/i.test(trimmed)) {
+          var docCell = parser.parseFromString('<body><table><tbody><tr>' + rawHtml + '</tr></tbody></table></body>', 'text/html');
+          return {
+            mode: 'fragment',
+            container: docCell.querySelector('tr'),
+            doc: docCell
+          };
+        }
+
+        if (/^<tr\b/i.test(trimmed)) {
+          var docRow = parser.parseFromString('<body><table><tbody>' + rawHtml + '</tbody></table></body>', 'text/html');
+          return {
+            mode: 'fragment',
+            container: docRow.querySelector('tbody'),
+            doc: docRow
+          };
+        }
+
+        if (/^<(?:tbody|thead|tfoot|colgroup|caption)\b/i.test(trimmed)) {
+          var docTable = parser.parseFromString('<body><table>' + rawHtml + '</table></body>', 'text/html');
+          return {
+            mode: 'fragment',
+            container: docTable.querySelector('table'),
+            doc: docTable
+          };
+        }
+
+        // Standard eFront HTML fragment: wrap in <body> so leading comments, text, and <style> stay in body
+        var docFrag = parser.parseFromString('<body>' + rawHtml + '</body>', 'text/html');
+        return {
+          mode: 'fragment',
+          container: docFrag.body,
+          doc: docFrag
+        };
+      }
+
+      /**
+       * Core idempotent HTML link processor using DOMParser.
+       */
+      function processEfrontHtml(rawHtml, options) {
+        if (!rawHtml || !rawHtml.trim()) {
+          return {
+            html: '',
+            totalLinks: 0,
+            modifiedLinks: 0,
+            unchangedLinks: 0,
+            cleanedInnerColors: 0,
+            details: [],
+            optionsActive: options.newTab || options.applyColor
+          };
+        }
+
+        var parsed = parseHtmlInput(rawHtml);
+        var container = parsed.container;
+        var allAnchors = container ? Array.prototype.slice.call(container.querySelectorAll('a')) : [];
+        // Process only actual hyperlinks (anchors with an href attribute; leave <a name="..."> bookmarks alone)
+        var links = allAnchors.filter(function (a) {
+          return a.hasAttribute('href');
+        });
+
+        var optionsActive = options.newTab || options.applyColor;
+        var targetHex = normalizeCssColor(options.color) || DEFAULT_COLOR;
+
+        if (!links.length) {
+          return {
+            html: rawHtml,
+            totalLinks: 0,
+            modifiedLinks: 0,
+            unchangedLinks: 0,
+            cleanedInnerColors: 0,
+            details: [],
+            optionsActive: optionsActive
+          };
+        }
+
+        var modifiedLinks = 0;
+        var unchangedLinks = 0;
+        var cleanedInnerColors = 0;
+        var details = [];
+
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i];
+          var linkChanged = false;
+          var changesApplied = [];
+
+          // 1. Open in new tab: target="_blank" & rel="noopener noreferrer"
+          if (options.newTab) {
+            var currentTarget = a.getAttribute('target');
+            if (currentTarget !== '_blank') {
+              a.setAttribute('target', '_blank');
+              linkChanged = true;
+              changesApplied.push('target="_blank"');
+            }
+
+            var currentRel = a.getAttribute('rel') || '';
+            var rawTokens = currentRel.trim() ? currentRel.trim().split(/\s+/) : [];
+            var seenLower = Object.create(null);
+            var dedupedTokens = [];
+            var hadDuplicates = false;
+
+            for (var t = 0; t < rawTokens.length; t++) {
+              var tok = rawTokens[t];
+              var lowerTok = tok.toLowerCase();
+              if (!seenLower[lowerTok]) {
+                seenLower[lowerTok] = true;
+                dedupedTokens.push(tok);
+              } else {
+                hadDuplicates = true;
+              }
+            }
+
+            var missingRel = [];
+            if (!seenLower['noopener']) {
+              dedupedTokens.push('noopener');
+              missingRel.push('noopener');
+            }
+            if (!seenLower['noreferrer']) {
+              dedupedTokens.push('noreferrer');
+              missingRel.push('noreferrer');
+            }
+
+            if (missingRel.length > 0 || hadDuplicates) {
+              a.setAttribute('rel', dedupedTokens.join(' '));
+              linkChanged = true;
+              changesApplied.push('rel="noopener noreferrer"');
+            }
+          }
+
+          // 2. Link color: merge cleanly into inline style + clear overriding child colors
+          if (options.applyColor) {
+            var styleAttr = a.getAttribute('style') || '';
+            var decls = parseInlineStyle(styleAttr);
+            var colorIndices = [];
+
+            for (var d = 0; d < decls.length; d++) {
+              if (decls[d].name.toLowerCase() === 'color') {
+                colorIndices.push(d);
+              }
+            }
+
+            var alreadyHasTargetColor = false;
+            if (colorIndices.length === 1) {
+              var existingColorNorm = normalizeCssColor(decls[colorIndices[0]].value);
+              if (existingColorNorm === targetHex) {
+                alreadyHasTargetColor = true;
+              }
+            }
+
+            if (!alreadyHasTargetColor) {
+              var updatedDecls = [];
+              var replacedInPlace = false;
+
+              for (var k = 0; k < decls.length; k++) {
+                if (decls[k].name.toLowerCase() === 'color') {
+                  if (!replacedInPlace) {
+                    updatedDecls.push({ name: 'color', value: targetHex });
+                    replacedInPlace = true;
+                  }
+                  // Skip duplicate color declarations
+                } else {
+                  updatedDecls.push(decls[k]);
+                }
+              }
+
+              if (!replacedInPlace) {
+                updatedDecls.push({ name: 'color', value: targetHex });
+              }
+
+              a.setAttribute('style', serializeInlineStyle(updatedDecls));
+              linkChanged = true;
+              changesApplied.push('color: ' + targetHex);
+            }
+
+            // Inspect descendants (e.g., nested <span> or <font>) for overriding color rules
+            var descendants = a.querySelectorAll('*');
+            var childOverridesRemovedForLink = 0;
+
+            for (var c = 0; c < descendants.length; c++) {
+              var child = descendants[c];
+
+              if (child.hasAttribute('style')) {
+                var childDecls = parseInlineStyle(child.getAttribute('style') || '');
+                var childHasOverridingColor = false;
+                var keptChildDecls = [];
+
+                for (var cd = 0; cd < childDecls.length; cd++) {
+                  if (childDecls[cd].name.toLowerCase() === 'color') {
+                    var childColorNorm = normalizeCssColor(childDecls[cd].value);
+                    if (childColorNorm !== targetHex) {
+                      childHasOverridingColor = true;
+                      // Drop the overriding color so child inherits the blue color from <a>
+                    } else {
+                      keptChildDecls.push(childDecls[cd]);
+                    }
+                  } else {
+                    keptChildDecls.push(childDecls[cd]);
+                  }
+                }
+
+                if (childHasOverridingColor) {
+                  if (keptChildDecls.length > 0) {
+                    child.setAttribute('style', serializeInlineStyle(keptChildDecls));
+                  } else {
+                    child.removeAttribute('style');
+                  }
+                  linkChanged = true;
+                  childOverridesRemovedForLink++;
+                  cleanedInnerColors++;
+                }
+              }
+
+              // Legacy <font color="..."> tags occasionally pasted from older LMS / Word editors
+              if (child.tagName === 'FONT' && child.hasAttribute('color')) {
+                var fontColorNorm = normalizeCssColor(child.getAttribute('color') || '');
+                if (fontColorNorm !== targetHex) {
+                  child.removeAttribute('color');
+                  linkChanged = true;
+                  childOverridesRemovedForLink++;
+                  cleanedInnerColors++;
+                }
+              }
+            }
+
+            if (childOverridesRemovedForLink > 0) {
+              changesApplied.push(
+                childOverridesRemovedForLink === 1
+                  ? 'καθαρίστηκε εσωτερικό χρώμα'
+                  : 'καθαρίστηκαν ' + childOverridesRemovedForLink + ' εσωτερικά χρώματα'
+              );
+            }
+          }
+
+          if (linkChanged) {
+            modifiedLinks++;
+          } else {
+            unchangedLinks++;
+          }
+
+          var displayText = (a.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!displayText) {
+            displayText = a.querySelector('img') ? '[Εικόνα-σύνδεσμος]' : '(Χωρίς κείμενο)';
+          }
+
+          details.push({
+            index: i + 1,
+            text: displayText,
+            href: a.getAttribute('href') || '',
+            modified: linkChanged,
+            changes: changesApplied
+          });
+        }
+
+        // Strict idempotency guarantee: if zero links needed modification, return raw input verbatim
+        var serializedHtml = rawHtml;
+        if (modifiedLinks > 0) {
+          if (parsed.mode === 'document') {
+            serializedHtml = parsed.doctypePrefix + container.outerHTML;
+          } else {
+            serializedHtml = container.innerHTML;
+          }
+        }
+
+        return {
+          html: serializedHtml,
+          totalLinks: links.length,
+          modifiedLinks: modifiedLinks,
+          unchangedLinks: unchangedLinks,
+          cleanedInnerColors: cleanedInnerColors,
+          details: details,
+          optionsActive: optionsActive
+        };
+      }
+
+      /**
+       * Build a sanitized, sandboxed HTML document for the visual preview iframe.
+       * Strips executable elements/handlers and blocks unsafe javascript:/data: URLs
+       * without altering the user's actual HTML output textarea.
+       */
+      function buildSafePreviewSrcdoc(processedHtml) {
+        var parsed = parseHtmlInput(processedHtml);
+        var previewRoot = parsed.container;
+
+        if (previewRoot) {
+          var dangerousNodes = previewRoot.querySelectorAll('script, iframe, object, embed, form, meta, base');
+          for (var i = 0; i < dangerousNodes.length; i++) {
+            dangerousNodes[i].remove();
+          }
+
+          var allElements = previewRoot.querySelectorAll('*');
+          for (var j = 0; j < allElements.length; j++) {
+            var el = allElements[j];
+            var attrs = Array.prototype.slice.call(el.attributes);
+            for (var a = 0; a < attrs.length; a++) {
+              var attrName = attrs[a].name.toLowerCase();
+              var attrVal = attrs[a].value.trim();
+
+              if (attrName.indexOf('on') === 0) {
+                el.removeAttribute(attrs[a].name);
+              } else if (attrName === 'href' || attrName === 'src' || attrName === 'xlink:href') {
+                var normalizedVal = attrVal.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+                if (
+                  normalizedVal.indexOf('javascript:') === 0 ||
+                  normalizedVal.indexOf('vbscript:') === 0 ||
+                  (attrName === 'href' && normalizedVal.indexOf('data:') === 0)
+                ) {
+                  el.setAttribute(attrs[a].name, '#');
+                }
+              }
+            }
+          }
+        }
+
+        var bodyMarkup = '';
+        if (previewRoot) {
+          if (parsed.mode === 'document' && parsed.doc.body) {
+            bodyMarkup = parsed.doc.body.innerHTML;
+          } else if (previewRoot.tagName === 'TR') {
+            bodyMarkup = '<table><tbody><tr>' + previewRoot.innerHTML + '</tr></tbody></table>';
+          } else if (previewRoot.tagName === 'TBODY') {
+            bodyMarkup = '<table><tbody>' + previewRoot.innerHTML + '</tbody></table>';
+          } else if (previewRoot.tagName === 'TABLE') {
+            bodyMarkup = '<table>' + previewRoot.innerHTML + '</table>';
+          } else {
+            bodyMarkup = previewRoot.innerHTML;
+          }
+        }
+
+        return [
+          '<!DOCTYPE html>',
+          '<html lang="el">',
+          '<head>',
+          '<meta charset="UTF-8">',
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src https: http: data:; font-src data:;">',
+          '<style>',
+          '  html, body {',
+          '    margin: 0;',
+          '    padding: 0;',
+          '    background: #ffffff;',
+          '    color: #1e293b;',
+          '    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;',
+          '    font-size: 15px;',
+          '    line-height: 1.65;',
+          '  }',
+          '  body { padding: 20px 24px; word-wrap: break-word; }',
+          '  p { margin: 0 0 12px; }',
+          '  ul, ol { margin: 0 0 12px; padding-left: 24px; }',
+          '  li { margin-bottom: 6px; }',
+          '  table { border-collapse: collapse; max-width: 100%; }',
+          '  td, th { border: 1px solid #cbd5e1; padding: 6px 10px; }',
+          '  img { max-width: 100%; height: auto; }',
+          '</style>',
+          '</head>',
+          '<body>',
+          bodyMarkup,
+          '</body>',
+          '</html>'
+        ].join('\n');
+      }
+
+      function updateMetaCounts(text, targetEl) {
+        var chars = text.length;
+        var lines = text ? text.split(/\r\n|\r|\n/).length : 0;
+        var charsLabel = chars === 1 ? 'χαρακτήρας' : 'χαρακτήρες';
+        var linesLabel = lines === 1 ? 'γραμμή' : 'γραμμές';
+        targetEl.textContent = chars.toLocaleString('el-GR') + ' ' + charsLabel + ' · ' + lines.toLocaleString('el-GR') + ' ' + linesLabel;
+      }
+
+      function renderStatusSummary(result, hasInput) {
+        statusStrip.classList.remove('state-modified', 'state-clean', 'state-notice');
+        statusText.textContent = '';
+
+        if (!hasInput) {
+          statusText.textContent = 'Επικολλήστε κώδικα HTML από τον επεξεργαστή του eFront για αυτόματη επεξεργασία.';
+          return;
+        }
+
+        if (!result.optionsActive) {
+          statusStrip.classList.add('state-notice');
+          statusText.textContent = 'Δεν έχει επιλεγεί καμία επιλογή μορφοποίησης — ο κώδικας παραμένει αναλλοίωτος.';
+          return;
+        }
+
+        if (result.totalLinks === 0) {
+          statusStrip.classList.add('state-notice');
+          statusText.textContent = 'Δεν βρέθηκαν σύνδεσμοι (<a>) στον κώδικα HTML — το περιεχόμενο παρέμεινε αναλλοίωτο.';
+          return;
+        }
+
+        if (result.modifiedLinks > 0) {
+          statusStrip.classList.add('state-modified');
+        } else {
+          statusStrip.classList.add('state-clean');
+        }
+
+        var foundWord = result.totalLinks === 1 ? 'Βρέθηκε' : 'Βρέθηκαν';
+        var linkWord = result.totalLinks === 1 ? 'σύνδεσμος' : 'σύνδεσμοι';
+        var modWord = result.modifiedLinks === 1 ? 'τροποποιήθηκε' : 'τροποποιήθηκαν';
+        var okWord = result.unchangedLinks === 1 ? 'είχε ήδη τις σωστές ρυθμίσεις' : 'είχαν ήδη τις σωστές ρυθμίσεις';
+
+        var strongTotal = document.createElement('span');
+        strongTotal.className = 'status-strong';
+        strongTotal.textContent = foundWord + ' ' + result.totalLinks + ' ' + linkWord;
+        statusText.appendChild(strongTotal);
+
+        var colonText = document.createTextNode(': ' + result.modifiedLinks + ' ' + modWord + ', ' + result.unchangedLinks + ' ' + okWord);
+        statusText.appendChild(colonText);
+
+        if (result.cleanedInnerColors > 0) {
+          var sep = document.createElement('span');
+          sep.className = 'status-sep';
+          sep.textContent = ' · ';
+          statusText.appendChild(sep);
+
+          var cleanedText = document.createTextNode(
+            result.cleanedInnerColors === 1
+              ? 'καθαρίστηκε 1 εσωτερικό χρώμα'
+              : 'καθαρίστηκαν ' + result.cleanedInnerColors + ' εσωτερικά χρώματα'
+          );
+          statusText.appendChild(cleanedText);
+        }
+      }
+
+      function renderLinkDetails(result) {
+        linkDetailsBody.textContent = '';
+
+        if (result.totalLinks === 0) {
+          linkDetails.hidden = true;
+          return;
+        }
+
+        linkDetails.hidden = false;
+        linkDetailsTitle.textContent =
+          'Ανάλυση συνδέσμων (' +
+          result.totalLinks +
+          (result.totalLinks === 1 ? ' σύνδεσμος)' : ' σύνδεσμοι)');
+
+        var frag = document.createDocumentFragment();
+        for (var i = 0; i < result.details.length; i++) {
+          var item = result.details[i];
+          var tr = document.createElement('tr');
+
+          var tdIdx = document.createElement('td');
+          tdIdx.textContent = String(item.index);
+          tr.appendChild(tdIdx);
+
+          var tdText = document.createElement('td');
+          tdText.textContent = item.text;
+          tr.appendChild(tdText);
+
+          var tdHref = document.createElement('td');
+          tdHref.className = 'details-url';
+          tdHref.textContent = item.href;
+          tr.appendChild(tdHref);
+
+          var tdStatus = document.createElement('td');
+          tdStatus.className = item.modified ? 'details-status-mod' : 'details-status-ok';
+          tdStatus.textContent = item.modified ? 'Τροποποιήθηκε' : 'Ήδη έτοιμος';
+          tr.appendChild(tdStatus);
+
+          var tdChanges = document.createElement('td');
+          tdChanges.className = 'details-changes';
+          tdChanges.textContent = item.modified ? item.changes.join(', ') : 'Καμία αλλαγή';
+          tr.appendChild(tdChanges);
+
+          frag.appendChild(tr);
+        }
+        linkDetailsBody.appendChild(frag);
+      }
+
+      function updatePreview(processedHtml) {
+        if (!processedHtml || !processedHtml.trim()) {
+          previewEmpty.hidden = false;
+          previewFrameWrap.hidden = true;
+          previewFrame.removeAttribute('srcdoc');
+          return;
+        }
+
+        previewEmpty.hidden = true;
+        previewFrameWrap.hidden = false;
+        previewFrame.srcdoc = buildSafePreviewSrcdoc(processedHtml);
+      }
+
+      function getCurrentColorHex() {
+        var val = colorHexInputEl.value.trim();
+        if (/^#[0-9a-f]{6}$/i.test(val)) {
+          return val.toUpperCase();
+        }
+        return (colorPickerEl.value || DEFAULT_COLOR).toUpperCase();
+      }
+
+      function syncColorControlsState() {
+        var enabled = optBlueColorEl.checked;
+        colorPickerEl.disabled = !enabled;
+        colorHexInputEl.disabled = !enabled;
+        var currentHex = getCurrentColorHex();
+        resetColorBtn.hidden = !enabled || currentHex === DEFAULT_COLOR;
+      }
+
+      function runProcessing() {
+        var rawHtml = inputEl.value;
+        var hasInput = rawHtml.trim().length > 0;
+        var options = {
+          newTab: optNewTabEl.checked,
+          applyColor: optBlueColorEl.checked,
+          color: getCurrentColorHex()
+        };
+
+        var result = processEfrontHtml(rawHtml, options);
+
+        outputEl.value = result.html;
+        copyBtn.disabled = !result.html;
+
+        updateMetaCounts(rawHtml, inputMeta);
+        updateMetaCounts(result.html, outputMeta);
+        renderStatusSummary(result, hasInput);
+        renderLinkDetails(result);
+
+        if (activeTab === 'preview') {
+          updatePreview(result.html);
+        }
+      }
+
+      function showTemporaryFeedback(message) {
+        if (feedbackTimer) clearTimeout(feedbackTimer);
+        clipboardFeedback.textContent = message;
+        clipboardFeedback.hidden = false;
+        feedbackTimer = setTimeout(function () {
+          clipboardFeedback.hidden = true;
+          clipboardFeedback.textContent = '';
+        }, 4500);
+      }
+
+      function setActiveTab(tab) {
+        activeTab = tab;
+        var isCode = tab === 'code';
+
+        tabCode.setAttribute('aria-selected', String(isCode));
+        tabPreview.setAttribute('aria-selected', String(!isCode));
+        panelCode.hidden = !isCode;
+        panelPreview.hidden = isCode;
+
+        if (!isCode) {
+          updatePreview(outputEl.value);
+        }
+      }
+
+      // Theme management (Light default, Dark toggleable & persisted)
+      function applyTheme(isDark, persist) {
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+        themeToggleLabel.textContent = isDark ? 'Φωτεινό θέμα' : 'Σκούρο θέμα';
+        themeIconMoon.hidden = isDark;
+        themeIconSun.hidden = !isDark;
+
+        if (persist) {
+          try {
+            localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+          } catch (e) {
+            // Ignore storage errors in restricted contexts
+          }
+        }
+      }
+
+      function initTheme() {
+        var saved = null;
+        try {
+          saved = localStorage.getItem(THEME_STORAGE_KEY);
+        } catch (e) {
+          saved = null;
+        }
+        if (saved === 'dark') {
+          applyTheme(true, false);
+        } else if (saved === 'light') {
+          applyTheme(false, false);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          applyTheme(true, false);
+        } else {
+          applyTheme(false, false);
+        }
+      }
+
+      // Event Listeners
+      inputEl.addEventListener('input', runProcessing);
+
+      optNewTabEl.addEventListener('change', runProcessing);
+
+      optBlueColorEl.addEventListener('change', function () {
+        syncColorControlsState();
+        runProcessing();
+      });
+
+      colorPickerEl.addEventListener('input', function () {
+        var hex = colorPickerEl.value.toUpperCase();
+        colorHexInputEl.value = hex;
+        syncColorControlsState();
+        runProcessing();
+      });
+
+      colorHexInputEl.addEventListener('input', function () {
+        var raw = colorHexInputEl.value.trim();
+        if (raw && raw[0] !== '#') {
+          raw = '#' + raw;
+        }
+        if (/^#[0-9a-f]{6}$/i.test(raw)) {
+          colorPickerEl.value = raw.toLowerCase();
+          syncColorControlsState();
+          runProcessing();
+        }
+      });
+
+      colorHexInputEl.addEventListener('blur', function () {
+        var normalized = normalizeCssColor(colorHexInputEl.value.trim());
+        if (normalized && /^#[0-9A-F]{6}$/.test(normalized)) {
+          colorHexInputEl.value = normalized;
+          colorPickerEl.value = normalized.toLowerCase();
+        } else {
+          colorHexInputEl.value = colorPickerEl.value.toUpperCase();
+        }
+        syncColorControlsState();
+        runProcessing();
+      });
+
+      resetColorBtn.addEventListener('click', function () {
+        colorPickerEl.value = DEFAULT_COLOR.toLowerCase();
+        colorHexInputEl.value = DEFAULT_COLOR;
+        syncColorControlsState();
+        runProcessing();
+      });
+
+      processBtn.addEventListener('click', function () {
+        runProcessing();
+        if (inputEl.value.trim()) {
+          showTemporaryFeedback('Η επεξεργασία ολοκληρώθηκε.');
+        }
+      });
+
+      pasteBtn.addEventListener('click', function () {
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          navigator.clipboard.readText().then(
+            function (text) {
+              if (!text) {
+                showTemporaryFeedback('Το πρόχειρο είναι κενό.');
+                return;
+              }
+              inputEl.value = text;
+              runProcessing();
+              inputEl.focus();
+            },
+            function () {
+              inputEl.focus();
+              showTemporaryFeedback('Ο περιηγητής δεν επέτρεψε την ανάγνωση πρόχειρου — πατήστε Ctrl+V (ή Cmd+V) στο πεδίο.');
+            }
+          );
+        } else {
+          inputEl.focus();
+          showTemporaryFeedback('Χρησιμοποιήστε Ctrl+V (ή Cmd+V) για επικόλληση στο πεδίο εισόδου.');
+        }
+      });
+
+      clearBtn.addEventListener('click', function () {
+        inputEl.value = '';
+        outputEl.value = '';
+        runProcessing();
+        updatePreview('');
+        inputEl.focus();
+      });
+
+      copyBtn.addEventListener('click', function () {
+        var textToCopy = outputEl.value;
+        if (!textToCopy) return;
+
+        function markCopied() {
+          copyBtn.classList.add('is-copied');
+          copyIconDefault.hidden = true;
+          copyIconCheck.hidden = false;
+          copyBtnLabel.textContent = 'Αντιγράφηκε!';
+
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function () {
+            copyBtn.classList.remove('is-copied');
+            copyIconDefault.hidden = false;
+            copyIconCheck.hidden = true;
+            copyBtnLabel.textContent = 'Αντιγραφή Κώδικα';
+          }, 2200);
+        }
+
+        function fallbackCopy() {
+          var prevTab = activeTab;
+          if (prevTab !== 'code') {
+            setActiveTab('code');
+          }
+          outputEl.focus();
+          outputEl.select();
+          outputEl.setSelectionRange(0, outputEl.value.length);
+          var ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          if (prevTab !== 'code') {
+            setActiveTab(prevTab);
+          }
+          if (ok) {
+            markCopied();
+          } else {
+            showTemporaryFeedback('Επιλέξτε τον έτοιμο κώδικα και πατήστε Ctrl+C (ή Cmd+C) για αντιγραφή.');
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(textToCopy).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      tabCode.addEventListener('click', function () {
+        setActiveTab('code');
+      });
+
+      tabPreview.addEventListener('click', function () {
+        setActiveTab('preview');
+      });
+
+      themeToggleBtn.addEventListener('click', function () {
+        var currentlyDark = document.documentElement.classList.contains('dark');
+        applyTheme(!currentlyDark, true);
+      });
+
+      loadSampleBtn.addEventListener('click', function () {
+        inputEl.value = [
+          '<h3>Ενότητα 3: Εκπαιδευτικό Υλικό &amp; Πηγές</h3>',
+          '<p>Παρακαλούμε μελετήστε τον <a href="https://www.efrontlearning.com/" style="font-weight: bold;">επίσημο οδηγό του eFront</a>&nbsp;πριν από τη συμμετοχή σας στο εργαστήριο.</p>',
+          '<ul>',
+          '  <li><a href="https://el.wikipedia.org/wiki/Ηλεκτρονική_μάθηση"><span style="color: #333333; font-style: italic;">Εισαγωγή στην ηλεκτρονική μάθηση</span></a> (περιέχει εσωτερικό span με γκρι χρώμα)</li>',
+          '  <li><a href="https://www.w3.org/WAI/" target="_blank" rel="noopener noreferrer" style="color: #0000FF;">Οδηγίες προσβασιμότητας W3C</a> (ήδη σωστά ρυθμισμένος σύνδεσμος)</li>',
+          '  <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_self" rel="nofollow" style="color: #cc0000; text-decoration: underline;">Τεκμηρίωση HTML (MDN)</a> (αλλαγή target, συμπλήρωση rel &amp; ενημέρωση χρώματος)</li>',
+          '  <li><a href="https://www.unesco.org/en/education" target="_blank" rel="noopener noreferrer" style="color: blue;">Εκπαιδευτικές δράσεις UNESCO</a> (ήδη με <code>color: blue</code>)</li>',
+          '</ul>',
+          '<p style="color: #475569;">Σημείωση: Οι απλές παράγραφοι χωρίς συνδέσμους δεν επηρεάζονται.</p>'
+        ].join('\n');
+        runProcessing();
+      });
+
+      // Sync hardcoded APP_VERSION across UI
+      function initAppVersion() {
+        var versionNodes = document.querySelectorAll('[data-app-version]');
+        for (var i = 0; i < versionNodes.length; i++) {
+          versionNodes[i].textContent = APP_VERSION;
+        }
+      }
+
+      // Accessible About Modal controls (WAI-ARIA dialog behavior)
+      function getModalFocusableElements() {
+        return Array.prototype.slice.call(
+          aboutModal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+      }
+
+      function openAboutModal() {
+        aboutModalBackdrop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        aboutCloseIconBtn.focus();
+      }
+
+      function closeAboutModal() {
+        if (aboutModalBackdrop.hidden) return;
+        aboutModalBackdrop.hidden = true;
+        document.body.style.overflow = '';
+        aboutBtn.focus();
+      }
+
+      aboutBtn.addEventListener('click', openAboutModal);
+      aboutCloseIconBtn.addEventListener('click', closeAboutModal);
+      aboutCloseBtn.addEventListener('click', closeAboutModal);
+
+      aboutModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === aboutModalBackdrop) {
+          closeAboutModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (aboutModalBackdrop.hidden) return;
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeAboutModal();
+          return;
+        }
+
+        if (e.key === 'Tab') {
+          var focusables = getModalFocusableElements();
+          if (!focusables.length) return;
+          var firstEl = focusables[0];
+          var lastEl = focusables[focusables.length - 1];
+
+          if (e.shiftKey) {
+            if (document.activeElement === firstEl || !aboutModal.contains(document.activeElement)) {
+              e.preventDefault();
+              lastEl.focus();
+            }
+          } else {
+            if (document.activeElement === lastEl || !aboutModal.contains(document.activeElement)) {
+              e.preventDefault();
+              firstEl.focus();
+            }
+          }
+        }
+      });
+
+      // Initialize
+      initAppVersion();
+      initTheme();
+      syncColorControlsState();
+      runProcessing();
+    })();
+  </script>
+</body>
+</html>
