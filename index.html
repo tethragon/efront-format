@@ -456,6 +456,28 @@
       display: none;
     }
 
+    .status-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .status-action-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
     /* Two-Column Workspace */
     .workspace-grid {
       display: grid;
@@ -906,99 +928,91 @@
       justify-content: flex-end;
     }
 
-    /* Image Effects Contextual Panel */
-    .image-panel {
+    /* Left Pane Images Tab (Side-by-Side with Live Preview) */
+    .images-tab-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 410px;
       background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      overflow: visible;
     }
 
-    .image-panel[hidden] {
+    .images-tab-panel[hidden],
+    .pane-body[hidden] {
       display: none;
     }
 
-    .image-panel-header {
-      padding: 12px 20px;
+    .images-tab-toolbar {
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border);
+      background-color: var(--bg-subtle);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .image-panel-heading {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
-    .image-panel-icon {
-      width: 18px;
-      height: 18px;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .image-panel-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .image-panel-sub {
+    .images-tab-hint {
       font-size: 12.5px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
+      font-weight: 500;
     }
 
-    .image-panel-header-actions {
+    .images-tab-toolbar-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .image-panel-body {
-      padding: 14px 20px;
+    .images-tab-body {
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 0;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 540px;
     }
 
     .img-config-row {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 14px 0;
       border-bottom: 1px solid var(--border);
     }
 
     .img-config-row:first-child {
-      padding-top: 0;
+      padding-top: 2px;
     }
 
     .img-config-row:last-child {
-      padding-bottom: 0;
+      padding-bottom: 2px;
       border-bottom: none;
+    }
+
+    .img-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .img-identity {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 190px;
-      max-width: 240px;
-      flex-shrink: 0;
+      min-width: 0;
+      flex: 1;
     }
 
     .img-thumb-box {
-      width: 46px;
-      height: 34px;
+      width: 48px;
+      height: 36px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background-color: var(--bg-subtle);
@@ -1026,10 +1040,11 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      flex: 1;
     }
 
     .img-index-label {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
@@ -1046,20 +1061,17 @@
       text-overflow: ellipsis;
     }
 
-    .img-controls-inline {
+    .img-controls-stack {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
+      flex-direction: column;
+      gap: 8px;
       min-width: 0;
     }
 
-    /* Custom Visual Dropdown */
+    /* Custom Visual Dropdown (viewport-positioned so it never clips inside scroll containers) */
     .visual-select {
       position: relative;
-      min-width: 245px;
-      max-width: 100%;
+      width: 100%;
     }
 
     .visual-select-trigger {
@@ -1118,24 +1130,24 @@
     }
 
     .visual-select-menu {
-      position: absolute;
-      top: calc(100% + 6px);
+      position: fixed;
+      top: 0;
       left: 0;
-      z-index: 80;
-      min-width: 320px;
-      max-width: min(380px, 90vw);
+      z-index: 950;
+      min-width: 310px;
+      max-width: min(400px, calc(100vw - 24px));
       padding: 6px;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 16px 34px -8px rgba(15, 23, 42, 0.24);
       display: flex;
       flex-direction: column;
       gap: 3px;
     }
 
     html.dark .visual-select-menu {
-      box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 38px -8px rgba(0, 0, 0, 0.7);
     }
 
     .visual-select-menu[hidden] {
@@ -1300,7 +1312,7 @@
 
     /* Inline Badge & Caption Controls */
     .img-field-group {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
@@ -1317,6 +1329,7 @@
       white-space: nowrap;
       user-select: none;
       min-height: 36px;
+      min-width: 82px;
     }
 
     .img-check-label input[type="checkbox"] {
@@ -1335,12 +1348,13 @@
       background-color: var(--bg-code);
       color: var(--text-primary);
       font-size: 13px;
-      min-width: 185px;
+      flex: 1;
+      min-width: 160px;
       transition: border-color 140ms ease;
     }
 
     .img-text-input.is-caption {
-      min-width: 220px;
+      min-width: 180px;
     }
 
     .img-text-input::placeholder {
@@ -1381,11 +1395,20 @@
       cursor: pointer;
       border-radius: var(--radius-sm);
       white-space: nowrap;
-      margin-left: auto;
     }
 
     .img-apply-all-link:hover {
       background-color: var(--accent-soft);
+    }
+
+    .seg-tab[hidden] {
+      display: none;
+    }
+
+    .tab-count {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 700;
     }
 
     /* Visually Hidden */
@@ -1463,20 +1486,14 @@
         text-align: left;
       }
 
-      .image-panel-header,
-      .image-panel-body {
-        padding-left: 16px;
-        padding-right: 16px;
+      .images-tab-toolbar,
+      .images-tab-body {
+        padding-left: 14px;
+        padding-right: 14px;
       }
 
-      .img-identity {
-        max-width: 100%;
-        width: 100%;
-      }
-
-      .visual-select {
-        width: 100%;
-        min-width: 0;
+      .images-tab-body {
+        max-height: none;
       }
 
       .img-text-input,
@@ -1512,7 +1529,7 @@
           </svg>
           <div class="brand-text">
             <h1 class="brand">Μορφοποίηση Πηγαίου Κώδικα eFront</h1>
-            <span class="brand-version">Έκδοση <span data-app-version>0.2</span></span>
+            <span class="brand-version">Έκδοση <span data-app-version>0.3</span></span>
           </div>
         </div>
         <div class="topbar-actions">
@@ -1592,39 +1609,6 @@
         </button>
       </section>
 
-      <!-- Contextual Image Effects Panel (shown automatically when <img> tags are detected) -->
-      <section id="imageEffectsPanel" class="image-panel" aria-label="Μορφοποίηση εικόνων" hidden>
-        <div class="image-panel-header">
-          <div class="image-panel-heading">
-            <svg class="image-panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <polyline points="21 15 16 10 5 21"></polyline>
-            </svg>
-            <div>
-              <span id="imagePanelTitle" class="image-panel-title">Εντοπίστηκαν εικόνες</span>
-              <span class="status-sep"> · </span>
-              <span class="image-panel-sub">Επιλέξτε πλαίσιο, ταμπέλα ή λεζάντα</span>
-            </div>
-          </div>
-
-          <div class="image-panel-header-actions">
-            <div id="imageModeSwitcher" class="segmented-tabs" role="tablist" aria-label="Τρόπος εφαρμογής εφέ εικόνων" hidden>
-              <button type="button" id="imgModeAllBtn" class="seg-tab" role="tab" aria-selected="true">
-                Ίδιο εφέ σε όλες
-              </button>
-              <button type="button" id="imgModePerBtn" class="seg-tab" role="tab" aria-selected="false">
-                Ανά εικόνα
-              </button>
-            </div>
-            <button type="button" id="resetImagesBtn" class="btn btn-sm btn-ghost" hidden title="Αφαίρεση επιλεγμένων εφέ εικόνων">
-              Επαναφορά
-            </button>
-          </div>
-        </div>
-        <div id="imageControlsContainer" class="image-panel-body"></div>
-      </section>
-
       <!-- Status Summary Bar -->
       <div id="statusStrip" class="status-strip" role="status" aria-live="polite">
         <div class="status-main">
@@ -1633,24 +1617,56 @@
             <line x1="12" y1="16" x2="12" y2="12"></line>
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
           </svg>
-          <span id="statusText">Επικολλήστε κώδικα HTML από τον επεξεργαστή του eFront για αυτόματη επεξεργασία.</span>
+          <span id="statusText">Επικολλήστε πηγαίο κώδικα HTML από το eFront για αυτόματη επεξεργασία συνδέσμων και εικόνων.</span>
         </div>
         <span id="clipboardFeedback" class="inline-feedback" hidden></span>
       </div>
 
       <!-- Main Split Workspace -->
       <section class="workspace-grid" aria-label="Περιοχή επεξεργασίας κώδικα HTML">
-        <!-- Input Pane -->
+        <!-- Left Pane: Input Code & Detected Images Editor -->
         <div class="pane">
           <div class="pane-header">
-            <label for="inputHtml" class="pane-title">Επικόλληση κώδικα HTML από eFront</label>
+            <div class="segmented-tabs" role="tablist" aria-label="Επιλογή εισόδου">
+              <button
+                type="button"
+                id="tabInputCode"
+                class="seg-tab"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panelInputCode"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>Κώδικας HTML</span>
+              </button>
+              <button
+                type="button"
+                id="tabInputImages"
+                class="seg-tab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panelInputImages"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Εικόνες <span id="tabImagesCount" class="tab-count">(0)</span></span>
+              </button>
+            </div>
+
             <div class="pane-actions">
               <button type="button" id="pasteBtn" class="btn btn-sm" title="Επικόλληση HTML από το πρόχειρο">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                   <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 </svg>
-                <span>Επικόλληση από Πρόχειρο</span>
+                <span class="hide-xs">Επικόλληση από Πρόχειρο</span>
               </button>
               <button type="button" id="clearBtn" class="btn btn-sm btn-ghost" title="Καθαρισμός πεδίων εισόδου και εξόδου">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1663,7 +1679,10 @@
               </button>
             </div>
           </div>
-          <div class="pane-body">
+
+          <!-- Input Code Panel -->
+          <div id="panelInputCode" class="pane-body" role="tabpanel" aria-labelledby="tabInputCode">
+            <label for="inputHtml" class="sr-only">Επικόλληση κώδικα HTML από eFront</label>
             <textarea
               id="inputHtml"
               class="code-textarea"
@@ -1673,9 +1692,31 @@
               placeholder="Επικολλήστε εδώ τον πηγαίο κώδικα HTML από το eFront (π.χ. <p>Δείτε τον <a href=&quot;https://example.gr&quot;>οδηγό</a>.</p>)..."
             ></textarea>
           </div>
+
+          <!-- Images Effects Panel (Side-by-Side with Live Preview) -->
+          <div id="panelInputImages" class="images-tab-panel" role="tabpanel" aria-labelledby="tabInputImages" hidden>
+            <div class="images-tab-toolbar">
+              <span id="imagesTabHint" class="images-tab-hint">Επιλέξτε πλαίσιο, ταμπέλα ή λεζάντα</span>
+              <div class="images-tab-toolbar-actions">
+                <div id="imageModeSwitcher" class="segmented-tabs" role="tablist" aria-label="Τρόπος εφαρμογής εφέ εικόνων" hidden>
+                  <button type="button" id="imgModeAllBtn" class="seg-tab" role="tab" aria-selected="true">
+                    Ίδιο εφέ σε όλες
+                  </button>
+                  <button type="button" id="imgModePerBtn" class="seg-tab" role="tab" aria-selected="false">
+                    Ανά εικόνα
+                  </button>
+                </div>
+                <button type="button" id="resetImagesBtn" class="btn btn-sm btn-ghost" hidden title="Αφαίρεση επιλεγμένων εφέ εικόνων">
+                  Επαναφορά
+                </button>
+              </div>
+            </div>
+            <div id="imageControlsContainer" class="images-tab-body"></div>
+          </div>
+
           <div class="pane-footer">
             <span id="inputMeta">0 χαρακτήρες · 0 γραμμές</span>
-            <span>Αυτόματη ζωντανή επεξεργασία</span>
+            <span id="leftPaneFooterHint">Αυτόματη ζωντανή επεξεργασία</span>
           </div>
         </div>
 
@@ -1813,7 +1854,7 @@
           </svg>
           <div>
             <h2 id="aboutModalTitle" class="modal-title">Μορφοποίηση Πηγαίου Κώδικα eFront</h2>
-            <p class="modal-version">Έκδοση <span data-app-version>0.2</span></p>
+            <p class="modal-version">Έκδοση <span data-app-version>0.3</span></p>
           </div>
         </div>
         <button type="button" id="aboutCloseIconBtn" class="btn btn-ghost btn-icon" aria-label="Κλείσιμο παραθύρου πληροφοριών" title="Κλείσιμο">
@@ -1868,7 +1909,7 @@
      * Αλλάξτε καρφωτά την τιμή της σταθεράς APP_VERSION παρακάτω ώστε να
      * ενημερωθεί αυτόματα η έκδοση στην επικεφαλίδα και στο παράθυρο πληροφοριών.
      * ========================================================================= */
-    const APP_VERSION = '0.2';
+    const APP_VERSION = '0.3';
 
     (function () {
       'use strict';
@@ -1921,8 +1962,13 @@
       var aboutCloseIconBtn = document.getElementById('aboutCloseIconBtn');
       var aboutCloseBtn = document.getElementById('aboutCloseBtn');
 
-      var imageEffectsPanel = document.getElementById('imageEffectsPanel');
-      var imagePanelTitle = document.getElementById('imagePanelTitle');
+      var tabInputCode = document.getElementById('tabInputCode');
+      var tabInputImages = document.getElementById('tabInputImages');
+      var tabImagesCount = document.getElementById('tabImagesCount');
+      var panelInputCode = document.getElementById('panelInputCode');
+      var panelInputImages = document.getElementById('panelInputImages');
+      var imagesTabHint = document.getElementById('imagesTabHint');
+      var leftPaneFooterHint = document.getElementById('leftPaneFooterHint');
       var imageModeSwitcher = document.getElementById('imageModeSwitcher');
       var imgModeAllBtn = document.getElementById('imgModeAllBtn');
       var imgModePerBtn = document.getElementById('imgModePerBtn');
@@ -1931,7 +1977,8 @@
 
       var copyResetTimer = null;
       var feedbackTimer = null;
-      var activeTab = 'code';
+      var activeLeftTab = 'input'; // 'input' | 'images'
+      var activeTab = 'code'; // 'code' | 'preview'
 
       // Image card effect definitions matching eFront LMS inline HTML presets
       var IMAGE_EFFECTS = [
@@ -2865,6 +2912,17 @@
           } else {
             statusText.appendChild(document.createTextNode(' (χωρίς επιλεγμένο εφέ)'));
           }
+
+          if (activeLeftTab !== 'images') {
+            var jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'status-action-btn';
+            jumpBtn.textContent = 'Ρύθμιση εικόνων →';
+            jumpBtn.addEventListener('click', function () {
+              setActiveLeftTab('images', true);
+            });
+            statusText.appendChild(jumpBtn);
+          }
         }
       }
 
@@ -3063,6 +3121,26 @@
         menu.setAttribute('role', 'listbox');
         menu.hidden = true;
 
+        function positionMenuInViewport() {
+          var rect = trigger.getBoundingClientRect();
+          var menuWidth = Math.min(Math.max(310, rect.width), window.innerWidth - 24);
+          menu.style.width = menuWidth + 'px';
+
+          var left = Math.min(Math.max(12, rect.left), window.innerWidth - menuWidth - 12);
+          menu.style.left = left + 'px';
+
+          // Measure after showing to flip upward if near viewport bottom
+          var menuHeight = menu.offsetHeight || 260;
+          var spaceBelow = window.innerHeight - rect.bottom - 12;
+          var spaceAbove = rect.top - 12;
+
+          if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
+            menu.style.top = Math.max(12, rect.top - menuHeight - 6) + 'px';
+          } else {
+            menu.style.top = Math.min(window.innerHeight - menuHeight - 12, rect.bottom + 6) + 'px';
+          }
+        }
+
         function closeThisMenu() {
           menu.hidden = true;
           trigger.setAttribute('aria-expanded', 'false');
@@ -3071,6 +3149,7 @@
         function openThisMenu() {
           closeOpenDropdown();
           menu.hidden = false;
+          positionMenuInViewport();
           trigger.setAttribute('aria-expanded', 'true');
           openDropdownCloseFn = closeThisMenu;
         }
@@ -3333,22 +3412,57 @@
         }
       }
 
+      function setActiveLeftTab(tab, autoOpenPreview) {
+        if (tab === 'images' && imageState.detected.length === 0) {
+          tab = 'input';
+        }
+        closeOpenDropdown();
+        activeLeftTab = tab;
+        var isInput = tab === 'input';
+
+        tabInputCode.setAttribute('aria-selected', String(isInput));
+        tabInputImages.setAttribute('aria-selected', String(!isInput));
+        panelInputCode.hidden = !isInput;
+        panelInputImages.hidden = isInput;
+
+        leftPaneFooterHint.textContent = isInput
+          ? 'Αυτόματη ζωντανή επεξεργασία'
+          : 'Δεξιά βλέπετε ζωντανά την προεπισκόπηση';
+
+        // Proposal 1 core UX: opening Images on the left automatically opens Live Preview on the right
+        if (!isInput && autoOpenPreview !== false && activeTab !== 'preview') {
+          setActiveTab('preview');
+        }
+
+        // Refresh status bar so the inline "Ρύθμιση εικόνων →" cue updates cleanly
+        runProcessingOnly();
+      }
+
       function renderImageEffectsPanel() {
         closeOpenDropdown();
         var count = imageState.detected.length;
 
         if (count === 0) {
-          imageEffectsPanel.hidden = true;
+          tabInputImages.hidden = true;
+          tabImagesCount.textContent = '(0)';
           imageControlsContainer.textContent = '';
+          if (activeLeftTab === 'images') {
+            activeLeftTab = 'input';
+            tabInputCode.setAttribute('aria-selected', 'true');
+            tabInputImages.setAttribute('aria-selected', 'false');
+            panelInputCode.hidden = false;
+            panelInputImages.hidden = true;
+            leftPaneFooterHint.textContent = 'Αυτόματη ζωντανή επεξεργασία';
+          }
           return;
         }
 
-        imageEffectsPanel.hidden = false;
-        imagePanelTitle.textContent =
-          count === 1 ? 'Εντοπίστηκε 1 εικόνα' : 'Εντοπίστηκαν ' + count + ' εικόνες';
+        tabInputImages.hidden = false;
+        tabImagesCount.textContent = '(' + count + ')';
 
         var multi = count > 1;
         imageModeSwitcher.hidden = !multi;
+        imagesTabHint.hidden = multi;
         imgModeAllBtn.setAttribute('aria-selected', String(imageState.mode === 'all'));
         imgModePerBtn.setAttribute('aria-selected', String(imageState.mode === 'per-image'));
         updateResetImagesVisibility();
@@ -3365,7 +3479,10 @@
               var row = document.createElement('div');
               row.className = 'img-config-row';
 
-              // Thumbnail + label
+              // Top row: Thumbnail + label + optional apply-to-all shortcut on #1
+              var rowTop = document.createElement('div');
+              rowTop.className = 'img-row-top';
+
               var identity = document.createElement('div');
               identity.className = 'img-identity';
               identity.appendChild(createSafeThumbnail(det.src, det.alt));
@@ -3386,11 +3503,32 @@
               metaBox.appendChild(subLabel);
 
               identity.appendChild(metaBox);
-              row.appendChild(identity);
+              rowTop.appendChild(identity);
 
-              // Controls
+              if (multi && idx === 0 && cfg.effect !== 'none') {
+                var applyAllBtn = document.createElement('button');
+                applyAllBtn.type = 'button';
+                applyAllBtn.className = 'img-apply-all-link';
+                applyAllBtn.textContent = 'Εφαρμογή στυλ σε όλες';
+                applyAllBtn.title = 'Εφαρμόζει το εφέ και την ταμπέλα της #1 σε όλες τις εικόνες διατηρώντας τις λεζάντες τους';
+                applyAllBtn.addEventListener('click', function () {
+                  for (var j = 1; j < imageState.perImage.length; j++) {
+                    imageState.perImage[j].effect = cfg.effect;
+                    imageState.perImage[j].showBadge = cfg.showBadge;
+                    imageState.perImage[j].badgeText = cfg.badgeText;
+                  }
+                  renderImageEffectsPanel();
+                  runProcessingOnly();
+                  showTemporaryFeedback('Το στυλ της εικόνας #1 εφαρμόστηκε σε όλες τις εικόνες.');
+                });
+                rowTop.appendChild(applyAllBtn);
+              }
+
+              row.appendChild(rowTop);
+
+              // Stacked Controls for crisp 50%-width column ergonomics
               var controls = document.createElement('div');
-              controls.className = 'img-controls-inline';
+              controls.className = 'img-controls-stack';
 
               controls.appendChild(
                 createVisualEffectDropdown(
@@ -3411,25 +3549,6 @@
                 })
               );
 
-              if (multi && idx === 0 && cfg.effect !== 'none') {
-                var applyAllBtn = document.createElement('button');
-                applyAllBtn.type = 'button';
-                applyAllBtn.className = 'img-apply-all-link';
-                applyAllBtn.textContent = 'Εφαρμογή στυλ σε όλες';
-                applyAllBtn.title = 'Εφαρμόζει το εφέ και την ταμπέλα της #1 σε όλες τις εικόνες διατηρώντας τις λεζάντες τους';
-                applyAllBtn.addEventListener('click', function () {
-                  for (var j = 1; j < imageState.perImage.length; j++) {
-                    imageState.perImage[j].effect = cfg.effect;
-                    imageState.perImage[j].showBadge = cfg.showBadge;
-                    imageState.perImage[j].badgeText = cfg.badgeText;
-                  }
-                  renderImageEffectsPanel();
-                  runProcessingOnly();
-                  showTemporaryFeedback('Το στυλ της εικόνας #1 εφαρμόστηκε σε όλες τις εικόνες.');
-                });
-                controls.appendChild(applyAllBtn);
-              }
-
               row.appendChild(controls);
               imageControlsContainer.appendChild(row);
             })(i);
@@ -3442,7 +3561,7 @@
         globalRow.className = 'img-config-row';
 
         var globalControls = document.createElement('div');
-        globalControls.className = 'img-controls-inline';
+        globalControls.className = 'img-controls-stack';
 
         globalControls.appendChild(
           createVisualEffectDropdown(
@@ -3737,6 +3856,18 @@
         renderImageEffectsPanel();
         runProcessingOnly();
       });
+
+      tabInputCode.addEventListener('click', function () {
+        setActiveLeftTab('input', false);
+      });
+
+      tabInputImages.addEventListener('click', function () {
+        setActiveLeftTab('images', true);
+      });
+
+      imageControlsContainer.addEventListener('scroll', closeOpenDropdown);
+      window.addEventListener('resize', closeOpenDropdown);
+      window.addEventListener('scroll', closeOpenDropdown, true);
 
       document.addEventListener('click', function () {
         closeOpenDropdown();
