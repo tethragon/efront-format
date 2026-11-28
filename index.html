@@ -24,9 +24,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Μορφοποίηση Πηγαίου Κώδικα eFront</title>
-  <meta name="description" content="Αυτόνομο εργαλείο μορφοποίησης πηγαίου κώδικα HTML για εκπαιδευτικούς του eFront LMS — αυτόματη ρύθμιση συνδέσμων και επαγγελματικά πλαίσια εικόνων." />
+  <meta name="description" content="Αυτόνομο εργαλείο μορφοποίησης πηγαίου κώδικα HTML για εκπαιδευτικούς του eFront LMS — αυτόματη ρύθμιση συνδέσμων, επαγγελματικά πλαίσια εικόνων και ευχές κλεισίματος." />
   <meta property="og:title" content="Μορφοποίηση Πηγαίου Κώδικα eFront" />
-  <meta property="og:description" content="Αυτόνομο εργαλείο μορφοποίησης πηγαίου κώδικα HTML για εκπαιδευτικούς του eFront LMS — αυτόματη ρύθμιση συνδέσμων και επαγγελματικά πλαίσια εικόνων." />
+  <meta property="og:description" content="Αυτόνομο εργαλείο μορφοποίησης πηγαίου κώδικα HTML για εκπαιδευτικούς του eFront LMS — αυτόματη ρύθμιση συνδέσμων, επαγγελματικά πλαίσια εικόνων και ευχές κλεισίματος." />
   <meta property="og:type" content="website" />
   <style>
     :root {
@@ -1411,6 +1411,326 @@
       font-weight: 700;
     }
 
+    .tab-active-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--success);
+      flex-shrink: 0;
+    }
+
+    .tab-active-dot[hidden] {
+      display: none;
+    }
+
+    /* Left Pane Wish / Closing Banner Tab (v0.4) */
+    .wish-tab-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 410px;
+      background-color: var(--bg-surface);
+    }
+
+    .wish-tab-panel[hidden] {
+      display: none;
+    }
+
+    .wish-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .wish-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .wish-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .wish-switch-track {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: var(--border-strong);
+      transition: background-color 160ms ease;
+      position: relative;
+    }
+
+    .wish-switch-track::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .wish-switch input:checked + .wish-switch-track {
+      background-color: var(--accent);
+    }
+
+    .wish-switch input:checked + .wish-switch-track::after {
+      transform: translateX(16px);
+    }
+
+    .wish-switch input:focus-visible + .wish-switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .wish-detected-banner {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--accent-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+
+    .wish-detected-banner[hidden] {
+      display: none;
+    }
+
+    .wish-detected-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .wish-tab-body {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 540px;
+      transition: opacity 150ms ease;
+    }
+
+    .wish-tab-body.is-inactive {
+      opacity: 0.72;
+    }
+
+    .wish-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wish-section[hidden] {
+      display: none;
+    }
+
+    .wish-section-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .wish-style-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wish-style-card {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .wish-style-card:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .wish-style-card[aria-checked="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+
+    .wish-swatch {
+      width: 124px;
+      min-height: 44px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .wish-swatch-blue {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #3b82f6;
+      color: #ffffff;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 50px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .wish-swatch-yellow {
+      display: inline-block;
+      padding: 4px 9px;
+      background-color: #fef08a;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      border-top: 3px solid #facc15;
+      border-bottom: 2px solid #eab308;
+      border-radius: 3px;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .wish-swatch-green {
+      width: 100%;
+      padding: 4px 6px;
+      background-color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-top: 3px solid #10b981;
+      border-radius: 5px;
+      text-align: center;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+      line-height: 1.2;
+    }
+
+    .wish-swatch-green-title {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #065f46;
+      white-space: nowrap;
+    }
+
+    .wish-swatch-green-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 8px;
+      color: #047857;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wish-style-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wish-style-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .wish-style-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .wish-style-check {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+      visibility: hidden;
+    }
+
+    .wish-style-card[aria-checked="true"] .wish-style-check {
+      visibility: visible;
+    }
+
+    .wish-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .wish-preset-btn {
+      min-height: 30px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+    }
+
+    .wish-preset-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .wish-preset-btn.is-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .wish-symbols-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     /* Visually Hidden */
     .sr-only {
       position: absolute;
@@ -1487,13 +1807,19 @@
       }
 
       .images-tab-toolbar,
-      .images-tab-body {
+      .images-tab-body,
+      .wish-tab-body {
         padding-left: 14px;
         padding-right: 14px;
       }
 
-      .images-tab-body {
+      .images-tab-body,
+      .wish-tab-body {
         max-height: none;
+      }
+
+      .wish-swatch {
+        width: 108px;
       }
 
       .img-text-input,
@@ -1529,7 +1855,7 @@
           </svg>
           <div class="brand-text">
             <h1 class="brand">Μορφοποίηση Πηγαίου Κώδικα eFront</h1>
-            <span class="brand-version">Έκδοση <span data-app-version>0.3</span></span>
+            <span class="brand-version">Έκδοση <span data-app-version>0.4</span></span>
           </div>
         </div>
         <div class="topbar-actions">
@@ -1617,14 +1943,14 @@
             <line x1="12" y1="16" x2="12" y2="12"></line>
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
           </svg>
-          <span id="statusText">Επικολλήστε πηγαίο κώδικα HTML από το eFront για αυτόματη επεξεργασία συνδέσμων και εικόνων.</span>
+          <span id="statusText">Επικολλήστε πηγαίο κώδικα HTML από το eFront για αυτόματη επεξεργασία συνδέσμων, εικόνων και ευχής τέλους.</span>
         </div>
         <span id="clipboardFeedback" class="inline-feedback" hidden></span>
       </div>
 
       <!-- Main Split Workspace -->
       <section class="workspace-grid" aria-label="Περιοχή επεξεργασίας κώδικα HTML">
-        <!-- Left Pane: Input Code & Detected Images Editor -->
+        <!-- Left Pane: Input Code, Detected Images & Closing Wish Editor -->
         <div class="pane">
           <div class="pane-header">
             <div class="segmented-tabs" role="tablist" aria-label="Επιλογή εισόδου">
@@ -1658,6 +1984,21 @@
                 </svg>
                 <span>Εικόνες <span id="tabImagesCount" class="tab-count">(0)</span></span>
               </button>
+              <button
+                type="button"
+                id="tabInputWish"
+                class="seg-tab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panelInputWish"
+                title="Προσθήκη ευχής / μηνύματος κλεισίματος στο τέλος του μαθήματος"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span>Ευχή</span>
+                <span id="tabWishActiveDot" class="tab-active-dot" hidden aria-hidden="true"></span>
+              </button>
             </div>
 
             <div class="pane-actions">
@@ -1666,7 +2007,7 @@
                   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                   <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 </svg>
-                <span class="hide-xs">Επικόλληση από Πρόχειρο</span>
+                <span class="hide-xs">Επικόλληση</span>
               </button>
               <button type="button" id="clearBtn" class="btn btn-sm btn-ghost" title="Καθαρισμός πεδίων εισόδου και εξόδου">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1712,6 +2053,111 @@
               </div>
             </div>
             <div id="imageControlsContainer" class="images-tab-body"></div>
+          </div>
+
+          <!-- Closing Wish / Greeting Panel (Side-by-Side with Live Preview) -->
+          <div id="panelInputWish" class="wish-tab-panel" role="tabpanel" aria-labelledby="tabInputWish" hidden>
+            <div class="images-tab-toolbar">
+              <label class="wish-toggle-label">
+                <span class="wish-switch">
+                  <input type="checkbox" id="wishEnabledToggle" />
+                  <span class="wish-switch-track" aria-hidden="true"></span>
+                </span>
+                <span>Προσθήκη ευχής στο τέλος</span>
+              </label>
+              <button type="button" id="resetWishBtn" class="btn btn-sm btn-ghost" hidden title="Επαναφορά προεπιλεγμένου κειμένου ευχής">
+                Επαναφορά
+              </button>
+            </div>
+
+            <div id="wishDetectedBanner" class="wish-detected-banner" hidden>
+              <span id="wishDetectedText"></span>
+              <div id="wishDetectedActions" class="wish-detected-actions"></div>
+            </div>
+
+            <div id="wishControlsBody" class="wish-tab-body is-inactive">
+              <div class="wish-section">
+                <span id="wishStyleLabel" class="wish-section-label">Επιλογή στυλ eFront</span>
+                <div id="wishStyleList" class="wish-style-list" role="radiogroup" aria-labelledby="wishStyleLabel">
+                  <button type="button" class="wish-style-card" role="radio" aria-checked="true" data-wish-style="blue-pill">
+                    <span class="wish-swatch" aria-hidden="true">
+                      <span class="wish-swatch-blue">★ ΚΑΛΟ ΣΚ!!! ★</span>
+                    </span>
+                    <span class="wish-style-meta">
+                      <span class="wish-style-name">Μπλε Κάψουλα</span>
+                      <span class="wish-style-desc">Στρογγυλεμένο μπλε badge · κύριο μήνυμα</span>
+                    </span>
+                    <svg class="wish-style-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </button>
+
+                  <button type="button" class="wish-style-card" role="radio" aria-checked="false" data-wish-style="yellow-note">
+                    <span class="wish-swatch" aria-hidden="true">
+                      <span class="wish-swatch-yellow">✦ ΚΑΛΟ ΣΚ!!! ✦</span>
+                    </span>
+                    <span class="wish-style-meta">
+                      <span class="wish-style-name">Κίτρινη Σημείωση</span>
+                      <span class="wish-style-desc">Κίτρινη κάρτα με τονισμένη μπάρα · κύριο μήνυμα</span>
+                    </span>
+                    <svg class="wish-style-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </button>
+
+                  <button type="button" class="wish-style-card" role="radio" aria-checked="false" data-wish-style="green-card">
+                    <span class="wish-swatch" aria-hidden="true">
+                      <span class="wish-swatch-green">
+                        <span class="wish-swatch-green-title">★ ΚΑΛΟ ΣΚ!!! ★</span>
+                        <span class="wish-swatch-green-sub">Ξεκούραση, παιχνίδι...</span>
+                      </span>
+                    </span>
+                    <span class="wish-style-meta">
+                      <span class="wish-style-name">Πράσινη Κάρτα με Υπότιτλο</span>
+                      <span class="wish-style-desc">Απαλό πράσινο πλαίσιο · κύριο μήνυμα + υπότιτλος</span>
+                    </span>
+                    <svg class="wish-style-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="wish-section">
+                <label for="wishMainInput" class="wish-section-label">Κύριο μήνυμα</label>
+                <input
+                  type="text"
+                  id="wishMainInput"
+                  class="img-text-input"
+                  value="ΚΑΛΟ ΣΚ!!!"
+                  placeholder="π.χ. ΚΑΛΟ ΣΚ!!!"
+                  autocomplete="off"
+                />
+                <div id="wishPresetsRow" class="wish-presets-row" aria-label="Έτοιμες φράσεις ευχής"></div>
+              </div>
+
+              <div id="wishSubtitleSection" class="wish-section" hidden>
+                <label for="wishSubtitleInput" class="wish-section-label">Υπότιτλος (προαιρετικός)</label>
+                <input
+                  type="text"
+                  id="wishSubtitleInput"
+                  class="img-text-input"
+                  value="Ξεκούραση, παιχνίδι και γεμάτες μπαταρίες για τη Δευτέρα!"
+                  placeholder="Αφήστε κενό αν δεν θέλετε δεύτερη γραμμή..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="wish-section">
+                <span class="wish-section-label">Διακοσμητικά σύμβολα</span>
+                <div id="wishSymbolsRow" class="wish-symbols-row" role="radiogroup" aria-label="Διακοσμητικά σύμβολα ευχής">
+                  <button type="button" class="wish-preset-btn is-active" role="radio" aria-checked="true" data-wish-symbol="auto">Αυτόματα (★ / ✦)</button>
+                  <button type="button" class="wish-preset-btn" role="radio" aria-checked="false" data-wish-symbol="star">★ Αστέρια</button>
+                  <button type="button" class="wish-preset-btn" role="radio" aria-checked="false" data-wish-symbol="diamond">✦ Διαμαντάκια</button>
+                  <button type="button" class="wish-preset-btn" role="radio" aria-checked="false" data-wish-symbol="none">Χωρίς</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="pane-footer">
@@ -1854,7 +2300,7 @@
           </svg>
           <div>
             <h2 id="aboutModalTitle" class="modal-title">Μορφοποίηση Πηγαίου Κώδικα eFront</h2>
-            <p class="modal-version">Έκδοση <span data-app-version>0.3</span></p>
+            <p class="modal-version">Έκδοση <span data-app-version>0.4</span></p>
           </div>
         </div>
         <button type="button" id="aboutCloseIconBtn" class="btn btn-ghost btn-icon" aria-label="Κλείσιμο παραθύρου πληροφοριών" title="Κλείσιμο">
@@ -1909,13 +2355,14 @@
      * Αλλάξτε καρφωτά την τιμή της σταθεράς APP_VERSION παρακάτω ώστε να
      * ενημερωθεί αυτόματα η έκδοση στην επικεφαλίδα και στο παράθυρο πληροφοριών.
      * ========================================================================= */
-    const APP_VERSION = '0.3';
+    const APP_VERSION = '0.4';
 
     (function () {
       'use strict';
 
       var DEFAULT_COLOR = '#0000FF';
       var THEME_STORAGE_KEY = 'efront-link-formatter-theme';
+      var WISH_STORAGE_KEY = 'efront-formatter-wish-prefs';
 
       // DOM elements
       var inputEl = document.getElementById('inputHtml');
@@ -1965,8 +2412,11 @@
       var tabInputCode = document.getElementById('tabInputCode');
       var tabInputImages = document.getElementById('tabInputImages');
       var tabImagesCount = document.getElementById('tabImagesCount');
+      var tabInputWish = document.getElementById('tabInputWish');
+      var tabWishActiveDot = document.getElementById('tabWishActiveDot');
       var panelInputCode = document.getElementById('panelInputCode');
       var panelInputImages = document.getElementById('panelInputImages');
+      var panelInputWish = document.getElementById('panelInputWish');
       var imagesTabHint = document.getElementById('imagesTabHint');
       var leftPaneFooterHint = document.getElementById('leftPaneFooterHint');
       var imageModeSwitcher = document.getElementById('imageModeSwitcher');
@@ -1975,9 +2425,22 @@
       var resetImagesBtn = document.getElementById('resetImagesBtn');
       var imageControlsContainer = document.getElementById('imageControlsContainer');
 
+      var wishEnabledToggle = document.getElementById('wishEnabledToggle');
+      var resetWishBtn = document.getElementById('resetWishBtn');
+      var wishDetectedBanner = document.getElementById('wishDetectedBanner');
+      var wishDetectedText = document.getElementById('wishDetectedText');
+      var wishDetectedActions = document.getElementById('wishDetectedActions');
+      var wishControlsBody = document.getElementById('wishControlsBody');
+      var wishStyleList = document.getElementById('wishStyleList');
+      var wishMainInput = document.getElementById('wishMainInput');
+      var wishPresetsRow = document.getElementById('wishPresetsRow');
+      var wishSubtitleSection = document.getElementById('wishSubtitleSection');
+      var wishSubtitleInput = document.getElementById('wishSubtitleInput');
+      var wishSymbolsRow = document.getElementById('wishSymbolsRow');
+
       var copyResetTimer = null;
       var feedbackTimer = null;
-      var activeLeftTab = 'input'; // 'input' | 'images'
+      var activeLeftTab = 'input'; // 'input' | 'images' | 'wish'
       var activeTab = 'code'; // 'code' | 'preview'
 
       // Image card effect definitions matching eFront LMS inline HTML presets
@@ -2037,6 +2500,40 @@
           captionText: ''
         },
         perImage: []
+      };
+
+      // Closing Wish presets & state (v0.4 — 3 eFront-verified inline HTML styles)
+      var WISH_PRESETS = [
+        {
+          main: 'ΚΑΛΟ ΣΚ!!!',
+          subtitle: 'Ξεκούραση, παιχνίδι και γεμάτες μπαταρίες για τη Δευτέρα!'
+        },
+        {
+          main: 'ΚΑΛΗ ΕΒΔΟΜΑΔΑ!',
+          subtitle: 'Καλή δύναμη και δημιουργική διάθεση σε όλα τα μαθήματα!'
+        },
+        {
+          main: 'ΚΑΛΕΣ ΓΙΟΡΤΕΣ!',
+          subtitle: 'Υγεία, χαρά και όμορφες στιγμές με τους αγαπημένους σας!'
+        },
+        {
+          main: 'ΜΠΡΑΒΟ ΣΕ ΟΛΟΥΣ!',
+          subtitle: 'Εξαιρετική προσπάθεια — συνεχίζουμε δυναμικά!'
+        }
+      ];
+
+      var WISH_VALID_STYLES = ['blue-pill', 'yellow-note', 'green-card'];
+      var WISH_VALID_SYMBOLS = ['auto', 'star', 'diamond', 'none'];
+
+      var wishState = {
+        enabled: false,
+        removeExisting: false,
+        style: 'blue-pill',
+        mainText: WISH_PRESETS[0].main,
+        subtitleText: WISH_PRESETS[0].subtitle,
+        symbolMode: 'auto',
+        detected: null,
+        lastRawSignature: ''
       };
 
       var openDropdownCloseFn = null;
@@ -2489,11 +2986,215 @@
         return true;
       }
 
+      // --- Closing Wish Banner Builder & Idempotent Detector (eFront LMS) ---
+      function stripOuterWishSymbols(rawText) {
+        var text = (rawText || '').trim();
+        var match = text.match(/^([★✦])\s*([\s\S]*?)\s*\1$/);
+        if (match && match[2].trim()) {
+          return {
+            text: match[2].trim(),
+            symbol: match[1]
+          };
+        }
+        return {
+          text: text,
+          symbol: ''
+        };
+      }
+
+      function resolveWishSymbol(styleId, symbolMode) {
+        if (symbolMode === 'none') return '';
+        if (symbolMode === 'star') return '★';
+        if (symbolMode === 'diamond') return '✦';
+        return styleId === 'yellow-note' ? '✦' : '★';
+      }
+
+      function formatWishMainText(mainText, styleId, symbolMode) {
+        var cleaned = (mainText || '').trim();
+        if (!cleaned) return '';
+        var sym = resolveWishSymbol(styleId, symbolMode);
+        if (!sym) return cleaned;
+        if (/^[★✦][\s\S]*[★✦]$/.test(cleaned)) {
+          return cleaned;
+        }
+        return sym + ' ' + cleaned + ' ' + sym;
+      }
+
+      function buildWishElement(doc, wishCfg) {
+        var styleId = WISH_VALID_STYLES.indexOf(wishCfg.style) !== -1 ? wishCfg.style : 'blue-pill';
+        var formattedMain = formatWishMainText(wishCfg.mainText, styleId, wishCfg.symbolMode);
+        if (!formattedMain) return null;
+
+        var wrapper = doc.createElement('div');
+        wrapper.setAttribute('data-efront-wish', styleId);
+
+        if (styleId === 'blue-pill') {
+          wrapper.setAttribute('style', "text-align: center; margin: 20px 0 24px 0; font-family: 'comic sans ms', sans-serif;");
+          var blueSpan = doc.createElement('span');
+          blueSpan.setAttribute(
+            'style',
+            "display: inline-block; padding: 12px 28px; background: #3b82f6; color: #ffffff; font-family: 'comic sans ms', sans-serif; font-size: 24px; font-weight: bold; border-radius: 50px; letter-spacing: 1px;"
+          );
+          blueSpan.textContent = formattedMain;
+          wrapper.appendChild(blueSpan);
+          return wrapper;
+        }
+
+        if (styleId === 'yellow-note') {
+          wrapper.setAttribute('style', "text-align: center; margin: 20px 0 24px 0; font-family: 'comic sans ms', sans-serif;");
+          var yellowSpan = doc.createElement('span');
+          yellowSpan.setAttribute(
+            'style',
+            "display: inline-block; padding: 14px 28px; background-color: #fef08a; color: #854d0e; border: 1px solid #fde047; border-top: 6px solid #facc15; border-bottom: 4px solid #eab308; font-family: 'comic sans ms', sans-serif; font-size: 24px; font-weight: bold; border-radius: 4px;"
+          );
+          yellowSpan.textContent = formattedMain;
+          wrapper.appendChild(yellowSpan);
+          return wrapper;
+        }
+
+        // 'green-card'
+        wrapper.setAttribute(
+          'style',
+          "margin: 20px 0 24px 0; padding: 14px; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-top: 4px solid #10b981; border-radius: 8px; text-align: center; font-family: 'comic sans ms', sans-serif;"
+        );
+
+        var titleP = doc.createElement('p');
+        titleP.setAttribute(
+          'style',
+          "margin: 0; text-align: center; font-family: 'comic sans ms', sans-serif; font-size: 24px; font-weight: bold; color: #065f46;"
+        );
+        titleP.textContent = formattedMain;
+        wrapper.appendChild(doc.createTextNode('\n'));
+        wrapper.appendChild(titleP);
+
+        var subText = (wishCfg.subtitleText || '').trim();
+        if (subText) {
+          var subP = doc.createElement('p');
+          subP.setAttribute(
+            'style',
+            "margin: 6px 0 0 0; text-align: center; font-family: 'comic sans ms', sans-serif; font-size: 14px; color: #047857;"
+          );
+          subP.textContent = subText;
+          wrapper.appendChild(doc.createTextNode('\n'));
+          wrapper.appendChild(subP);
+        }
+
+        wrapper.appendChild(doc.createTextNode('\n'));
+        return wrapper;
+      }
+
+      function hasOnlyWhitespaceOutsideChildren(el) {
+        for (var i = 0; i < el.childNodes.length; i++) {
+          var node = el.childNodes[i];
+          if (node.nodeType === 3 && node.nodeValue.trim().length > 0) {
+            return false;
+          }
+        }
+        return true;
+      }
+
       /**
-       * Core idempotent HTML processor for links and image cards using DOMParser.
+       * Detect existing eFront wish banners either by data-efront-wish attribute
+       * or by structural/style signature (in case eFront stripped data-* attributes).
+       */
+      function classifyWishNode(el) {
+        if (!el || el.tagName !== 'DIV') return null;
+
+        var attrStyle = el.getAttribute('data-efront-wish');
+        var divStyle = (el.getAttribute('style') || '').toLowerCase();
+        var children = Array.prototype.slice.call(el.children);
+
+        var detectedStyle = null;
+        if (attrStyle && WISH_VALID_STYLES.indexOf(attrStyle) !== -1) {
+          detectedStyle = attrStyle;
+        } else if (divStyle.indexOf('comic sans ms') !== -1 && hasOnlyWhitespaceOutsideChildren(el)) {
+          if (children.length === 1 && children[0].tagName === 'SPAN') {
+            var spanStyle = (children[0].getAttribute('style') || '').toLowerCase();
+            if (spanStyle.indexOf('#3b82f6') !== -1 && spanStyle.indexOf('50px') !== -1) {
+              detectedStyle = 'blue-pill';
+            } else if (spanStyle.indexOf('#fef08a') !== -1 && spanStyle.indexOf('#facc15') !== -1) {
+              detectedStyle = 'yellow-note';
+            }
+          } else if (
+            children.length >= 1 &&
+            children.length <= 2 &&
+            children.every(function (c) {
+              return c.tagName === 'P';
+            }) &&
+            divStyle.indexOf('#ecfdf5') !== -1 &&
+            divStyle.indexOf('#10b981') !== -1
+          ) {
+            detectedStyle = 'green-card';
+          }
+        }
+
+        if (!detectedStyle) return null;
+
+        var mainRaw = '';
+        var subRaw = '';
+        if (detectedStyle === 'green-card') {
+          if (children[0]) mainRaw = (children[0].textContent || '').trim();
+          if (children[1]) subRaw = (children[1].textContent || '').trim();
+        } else {
+          mainRaw = children[0] ? (children[0].textContent || '').trim() : (el.textContent || '').trim();
+        }
+
+        var parsedMain = stripOuterWishSymbols(mainRaw);
+        return {
+          styleId: detectedStyle,
+          mainText: parsedMain.text || WISH_PRESETS[0].main,
+          subtitleText: subRaw,
+          symbol: parsedMain.symbol
+        };
+      }
+
+      function findExistingWishNodes(parsed) {
+        var root = parsed.mode === 'document' && parsed.doc.body ? parsed.doc.body : parsed.container;
+        if (!root) return [];
+
+        var matches = [];
+        var children = Array.prototype.slice.call(root.children);
+        for (var i = 0; i < children.length; i++) {
+          var info = classifyWishNode(children[i]);
+          if (info) {
+            matches.push({ node: children[i], info: info });
+          }
+        }
+        return matches;
+      }
+
+      function inspectWishInHtml(rawHtml) {
+        if (!rawHtml || !rawHtml.trim()) return null;
+        var parsed = parseHtmlInput(rawHtml);
+        var matches = findExistingWishNodes(parsed);
+        if (!matches.length) return null;
+        return matches[matches.length - 1].info;
+      }
+
+      /**
+       * Core idempotent HTML processor for links, image cards, and closing wish banner using DOMParser.
        */
       function processEfrontHtml(rawHtml, options) {
+        var wishOpts = options.wish || { enabled: false, removeExisting: false };
+        var wishActive = Boolean(wishOpts.enabled && (wishOpts.mainText || '').trim());
+
         if (!rawHtml || !rawHtml.trim()) {
+          if (wishActive) {
+            var emptyDoc = new DOMParser().parseFromString('<body></body>', 'text/html');
+            var standaloneWish = buildWishElement(emptyDoc, wishOpts);
+            return {
+              html: standaloneWish ? standaloneWish.outerHTML : '',
+              totalLinks: 0,
+              modifiedLinks: 0,
+              unchangedLinks: 0,
+              cleanedInnerColors: 0,
+              totalImages: 0,
+              modifiedImages: 0,
+              wishStatus: standaloneWish ? 'added' : 'none',
+              details: [],
+              optionsActive: true
+            };
+          }
           return {
             html: '',
             totalLinks: 0,
@@ -2502,6 +3203,7 @@
             cleanedInnerColors: 0,
             totalImages: 0,
             modifiedImages: 0,
+            wishStatus: 'none',
             details: [],
             optionsActive: options.newTab || options.applyColor
           };
@@ -2713,13 +3415,74 @@
           }
         }
 
-        // Strict idempotency guarantee: if zero links and zero images needed modification, return raw input verbatim
+        // Process optional closing wish banner with strict idempotency
+        var wishStatus = 'none'; // 'none' | 'added' | 'updated' | 'removed' | 'unchanged'
+        var wishChanged = false;
+        var appendStandaloneWishHtml = '';
+        var existingWishes = findExistingWishNodes(parsed);
+
+        if (wishActive) {
+          var newWishEl = buildWishElement(parsed.doc, wishOpts);
+          if (newWishEl) {
+            if (existingWishes.length > 0) {
+              var lastExisting = existingWishes[existingWishes.length - 1].node;
+              if (existingWishes.length === 1 && lastExisting.outerHTML === newWishEl.outerHTML) {
+                wishStatus = 'unchanged';
+              } else {
+                for (var w = 0; w < existingWishes.length - 1; w++) {
+                  if (existingWishes[w].node.parentNode) {
+                    existingWishes[w].node.parentNode.removeChild(existingWishes[w].node);
+                  }
+                }
+                if (lastExisting.parentNode) {
+                  lastExisting.parentNode.replaceChild(newWishEl, lastExisting);
+                  wishStatus = 'updated';
+                  wishChanged = true;
+                }
+              }
+            } else {
+              var targetParent = parsed.mode === 'document' && parsed.doc.body ? parsed.doc.body : container;
+              if (
+                parsed.mode === 'fragment' &&
+                targetParent &&
+                (targetParent.tagName === 'TR' || targetParent.tagName === 'TBODY' || targetParent.tagName === 'TABLE')
+              ) {
+                appendStandaloneWishHtml = newWishEl.outerHTML;
+                wishStatus = 'added';
+                wishChanged = true;
+              } else if (targetParent) {
+                targetParent.appendChild(parsed.doc.createTextNode('\n'));
+                targetParent.appendChild(newWishEl);
+                wishStatus = 'added';
+                wishChanged = true;
+              }
+            }
+          }
+        } else if (wishOpts.removeExisting && existingWishes.length > 0) {
+          for (var rw = 0; rw < existingWishes.length; rw++) {
+            var nodeToRemove = existingWishes[rw].node;
+            var prevSib = nodeToRemove.previousSibling;
+            if (prevSib && prevSib.nodeType === 3 && /^\s*\n\s*$/.test(prevSib.nodeValue)) {
+              prevSib.parentNode.removeChild(prevSib);
+            }
+            if (nodeToRemove.parentNode) {
+              nodeToRemove.parentNode.removeChild(nodeToRemove);
+            }
+          }
+          wishStatus = 'removed';
+          wishChanged = true;
+        }
+
+        // Strict idempotency guarantee: if zero links, zero images, and zero wish changes occurred, return raw input verbatim
         var serializedHtml = rawHtml;
-        if (modifiedLinks > 0 || modifiedImages > 0) {
+        if (modifiedLinks > 0 || modifiedImages > 0 || wishChanged) {
           if (parsed.mode === 'document') {
             serializedHtml = parsed.doctypePrefix + container.outerHTML;
           } else {
             serializedHtml = container.innerHTML;
+          }
+          if (appendStandaloneWishHtml) {
+            serializedHtml = serializedHtml + '\n' + appendStandaloneWishHtml;
           }
         }
 
@@ -2731,8 +3494,9 @@
           cleanedInnerColors: cleanedInnerColors,
           totalImages: images.length,
           modifiedImages: modifiedImages,
+          wishStatus: wishStatus,
           details: details,
-          optionsActive: optionsActive || anyImageEffectRequested
+          optionsActive: optionsActive || anyImageEffectRequested || wishActive || Boolean(wishOpts.removeExisting)
         };
       }
 
@@ -2741,7 +3505,7 @@
        * Strips executable elements/handlers and blocks unsafe javascript:/data: URLs
        * without altering the user's actual HTML output textarea.
        */
-      function buildSafePreviewSrcdoc(processedHtml) {
+      function buildSafePreviewSrcdoc(processedHtml, scrollToBottom) {
         var parsed = parseHtmlInput(processedHtml);
         var previewRoot = parsed.container;
 
@@ -2790,6 +3554,20 @@
           }
         }
 
+        // Pure-CSS bottom-anchored scroll container (no JS / no allow-scripts needed in sandboxed iframe):
+        // column-reverse initializes scroll at the bottom while preserving normal top-to-bottom order inside the single child.
+        var bodyStyles = scrollToBottom
+          ? [
+              '  body { margin: 0; padding: 0; height: 100vh; overflow: hidden; }',
+              '  .preview-scroll-anchor { display: flex; flex-direction: column-reverse; height: 100vh; overflow-y: auto; box-sizing: border-box; }',
+              '  .preview-content { width: 100%; padding: 20px 24px; box-sizing: border-box; word-wrap: break-word; flex: 0 0 auto; margin-bottom: auto; }'
+            ].join('\n')
+          : '  body { padding: 20px 24px; word-wrap: break-word; }';
+
+        var wrappedBody = scrollToBottom
+          ? '<div class="preview-scroll-anchor"><div class="preview-content">\n' + bodyMarkup + '\n</div></div>'
+          : bodyMarkup;
+
         return [
           '<!DOCTYPE html>',
           '<html lang="el">',
@@ -2806,7 +3584,7 @@
           '    font-size: 15px;',
           '    line-height: 1.65;',
           '  }',
-          '  body { padding: 20px 24px; word-wrap: break-word; }',
+          bodyStyles,
           '  p { margin: 0 0 12px; }',
           '  ul, ol { margin: 0 0 12px; padding-left: 24px; }',
           '  li { margin-bottom: 6px; }',
@@ -2816,7 +3594,7 @@
           '</style>',
           '</head>',
           '<body>',
-          bodyMarkup,
+          wrappedBody,
           '</body>',
           '</html>'
         ].join('\n');
@@ -2834,8 +3612,13 @@
         statusStrip.classList.remove('state-modified', 'state-clean', 'state-notice');
         statusText.textContent = '';
 
-        if (!hasInput) {
-          statusText.textContent = 'Επικολλήστε πηγαίο κώδικα HTML από το eFront για αυτόματη επεξεργασία συνδέσμων και εικόνων.';
+        var hasWishAction = result.wishStatus && result.wishStatus !== 'none';
+        var wishWasModified =
+          result.wishStatus === 'added' || result.wishStatus === 'updated' || result.wishStatus === 'removed';
+
+        if (!hasInput && !hasWishAction) {
+          statusText.textContent =
+            'Επικολλήστε πηγαίο κώδικα HTML από το eFront για αυτόματη επεξεργασία συνδέσμων, εικόνων και ευχής τέλους.';
           return;
         }
 
@@ -2845,13 +3628,14 @@
           return;
         }
 
-        if (result.totalLinks === 0 && result.totalImages === 0) {
+        if (result.totalLinks === 0 && result.totalImages === 0 && !hasWishAction) {
           statusStrip.classList.add('state-notice');
-          statusText.textContent = 'Δεν βρέθηκαν σύνδεσμοι (<a>) ή εικόνες (<img>) στον κώδικα HTML — το περιεχόμενο παρέμεινε αναλλοίωτο.';
+          statusText.textContent =
+            'Δεν βρέθηκαν σύνδεσμοι (<a>) ή εικόνες (<img>) στον κώδικα HTML — το περιεχόμενο παρέμεινε αναλλοίωτο.';
           return;
         }
 
-        if (result.modifiedLinks > 0 || result.modifiedImages > 0) {
+        if (result.modifiedLinks > 0 || result.modifiedImages > 0 || wishWasModified) {
           statusStrip.classList.add('state-modified');
         } else {
           statusStrip.classList.add('state-clean');
@@ -2923,6 +3707,29 @@
             });
             statusText.appendChild(jumpBtn);
           }
+          partsAdded++;
+        }
+
+        if (hasWishAction) {
+          if (partsAdded > 0) {
+            var sepWish = document.createElement('span');
+            sepWish.className = 'status-sep';
+            sepWish.textContent = ' · ';
+            statusText.appendChild(sepWish);
+          }
+
+          var wishStrong = document.createElement('span');
+          wishStrong.className = 'status-strong';
+          if (result.wishStatus === 'added') {
+            wishStrong.textContent = hasInput ? 'Προστέθηκε ευχή στο τέλος' : 'Έτοιμος κώδικας ευχής';
+          } else if (result.wishStatus === 'updated') {
+            wishStrong.textContent = 'Ενημερώθηκε η ευχή στο τέλος';
+          } else if (result.wishStatus === 'removed') {
+            wishStrong.textContent = 'Αφαιρέθηκε η ευχή από το τέλος';
+          } else {
+            wishStrong.textContent = 'Η ευχή στο τέλος ήταν ήδη έτοιμη';
+          }
+          statusText.appendChild(wishStrong);
         }
       }
 
@@ -2973,7 +3780,7 @@
         linkDetailsBody.appendChild(frag);
       }
 
-      function updatePreview(processedHtml) {
+      function updatePreview(processedHtml, scrollToBottom) {
         if (!processedHtml || !processedHtml.trim()) {
           previewEmpty.hidden = false;
           previewFrameWrap.hidden = true;
@@ -2983,7 +3790,7 @@
 
         previewEmpty.hidden = true;
         previewFrameWrap.hidden = false;
-        previewFrame.srcdoc = buildSafePreviewSrcdoc(processedHtml);
+        previewFrame.srcdoc = buildSafePreviewSrcdoc(processedHtml, Boolean(scrollToBottom));
       }
 
       function getCurrentColorHex() {
@@ -3419,23 +4226,231 @@
         closeOpenDropdown();
         activeLeftTab = tab;
         var isInput = tab === 'input';
+        var isImages = tab === 'images';
+        var isWish = tab === 'wish';
 
         tabInputCode.setAttribute('aria-selected', String(isInput));
-        tabInputImages.setAttribute('aria-selected', String(!isInput));
+        tabInputImages.setAttribute('aria-selected', String(isImages));
+        tabInputWish.setAttribute('aria-selected', String(isWish));
         panelInputCode.hidden = !isInput;
-        panelInputImages.hidden = isInput;
+        panelInputImages.hidden = !isImages;
+        panelInputWish.hidden = !isWish;
 
-        leftPaneFooterHint.textContent = isInput
-          ? 'Αυτόματη ζωντανή επεξεργασία'
-          : 'Δεξιά βλέπετε ζωντανά την προεπισκόπηση';
+        if (isInput) {
+          leftPaneFooterHint.textContent = 'Αυτόματη ζωντανή επεξεργασία';
+        } else if (isImages) {
+          leftPaneFooterHint.textContent = 'Δεξιά βλέπετε ζωντανά την προεπισκόπηση';
+        } else {
+          leftPaneFooterHint.textContent = 'Δεξιά βλέπετε ζωντανά την ευχή στο τέλος του μαθήματος';
+        }
 
-        // Proposal 1 core UX: opening Images on the left automatically opens Live Preview on the right
+        // Proposal 1 core UX: opening Images or Wish on the left automatically opens Live Preview on the right
         if (!isInput && autoOpenPreview !== false && activeTab !== 'preview') {
           setActiveTab('preview');
         }
 
-        // Refresh status bar so the inline "Ρύθμιση εικόνων →" cue updates cleanly
+        // Refresh status bar and preview scroll alignment cleanly
         runProcessingOnly();
+      }
+
+      // --- Closing Wish UI & Persistence (v0.4) ---
+      function loadWishPrefs() {
+        try {
+          var raw = localStorage.getItem(WISH_STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (WISH_VALID_STYLES.indexOf(parsed.style) !== -1) {
+              wishState.style = parsed.style;
+            }
+            if (typeof parsed.mainText === 'string' && parsed.mainText.trim()) {
+              wishState.mainText = parsed.mainText;
+            }
+            if (typeof parsed.subtitleText === 'string') {
+              wishState.subtitleText = parsed.subtitleText;
+            }
+            if (WISH_VALID_SYMBOLS.indexOf(parsed.symbolMode) !== -1) {
+              wishState.symbolMode = parsed.symbolMode;
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors in restricted/offline contexts
+        }
+      }
+
+      function saveWishPrefs() {
+        try {
+          localStorage.setItem(
+            WISH_STORAGE_KEY,
+            JSON.stringify({
+              style: wishState.style,
+              mainText: wishState.mainText,
+              subtitleText: wishState.subtitleText,
+              symbolMode: wishState.symbolMode
+            })
+          );
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function isDefaultWishSubtitle(text) {
+        var cleaned = (text || '').trim();
+        if (!cleaned) return true;
+        for (var i = 0; i < WISH_PRESETS.length; i++) {
+          if (WISH_PRESETS[i].subtitle === cleaned) return true;
+        }
+        return false;
+      }
+
+      function syncDetectedWishFromInput(rawHtml) {
+        var sig = rawHtml || '';
+        if (sig === wishState.lastRawSignature) return;
+        wishState.lastRawSignature = sig;
+        wishState.detected = inspectWishInHtml(rawHtml);
+        if (!wishState.detected) {
+          wishState.removeExisting = false;
+        }
+        renderWishControls();
+      }
+
+      function renderWishControls() {
+        wishEnabledToggle.checked = wishState.enabled;
+        wishControlsBody.classList.toggle('is-inactive', !wishState.enabled);
+        tabWishActiveDot.hidden = !(wishState.enabled || wishState.removeExisting);
+
+        // Style cards radio state
+        var styleButtons = wishStyleList.querySelectorAll('[data-wish-style]');
+        for (var i = 0; i < styleButtons.length; i++) {
+          var btn = styleButtons[i];
+          var isSelected = btn.getAttribute('data-wish-style') === wishState.style;
+          btn.setAttribute('aria-checked', String(isSelected));
+        }
+
+        // Inputs
+        if (wishMainInput.value !== wishState.mainText) {
+          wishMainInput.value = wishState.mainText;
+        }
+        if (wishSubtitleInput.value !== wishState.subtitleText) {
+          wishSubtitleInput.value = wishState.subtitleText;
+        }
+        wishSubtitleSection.hidden = wishState.style !== 'green-card';
+
+        // Preset buttons active highlight
+        var presetButtons = wishPresetsRow.querySelectorAll('[data-wish-preset-index]');
+        var curMainUpper = (wishState.mainText || '').trim().toUpperCase();
+        for (var p = 0; p < presetButtons.length; p++) {
+          var idx = parseInt(presetButtons[p].getAttribute('data-wish-preset-index'), 10);
+          var matchPreset = WISH_PRESETS[idx] && WISH_PRESETS[idx].main.toUpperCase() === curMainUpper;
+          presetButtons[p].classList.toggle('is-active', Boolean(matchPreset));
+        }
+
+        // Symbol buttons state
+        var symButtons = wishSymbolsRow.querySelectorAll('[data-wish-symbol]');
+        for (var s = 0; s < symButtons.length; s++) {
+          var symBtn = symButtons[s];
+          var isSym = symBtn.getAttribute('data-wish-symbol') === wishState.symbolMode;
+          symBtn.classList.toggle('is-active', isSym);
+          symBtn.setAttribute('aria-checked', String(isSym));
+        }
+
+        // Show reset button when text or symbol differs from Friday default
+        var isCustomized =
+          wishState.mainText !== WISH_PRESETS[0].main ||
+          wishState.subtitleText !== WISH_PRESETS[0].subtitle ||
+          wishState.symbolMode !== 'auto';
+        resetWishBtn.hidden = !isCustomized;
+
+        // Detected existing wish banner (idempotent UX)
+        wishDetectedActions.textContent = '';
+        if (wishState.detected) {
+          wishDetectedBanner.hidden = false;
+          if (wishState.enabled) {
+            wishDetectedText.textContent = 'Εντοπίστηκε υπάρχουσα ευχή στον κώδικα — θα αντικατασταθεί αυτόματα χωρίς διπλοεγγραφή.';
+          } else if (wishState.removeExisting) {
+            wishDetectedText.textContent = 'Η υπάρχουσα ευχή θα αφαιρεθεί από τον έτοιμο κώδικα.';
+            var undoBtn = document.createElement('button');
+            undoBtn.type = 'button';
+            undoBtn.className = 'wish-preset-btn';
+            undoBtn.textContent = 'Αναίρεση';
+            undoBtn.addEventListener('click', function () {
+              wishState.removeExisting = false;
+              renderWishControls();
+              runProcessingOnly();
+            });
+            wishDetectedActions.appendChild(undoBtn);
+          } else {
+            wishDetectedText.textContent = 'Εντοπίστηκε ήδη ευχή στον κώδικα («' + wishState.detected.mainText + '»).';
+
+            var editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'wish-preset-btn is-active';
+            editBtn.textContent = 'Επεξεργασία';
+            editBtn.addEventListener('click', function () {
+              var d = wishState.detected;
+              if (d) {
+                wishState.style = d.styleId;
+                wishState.mainText = d.mainText;
+                if (d.styleId === 'green-card') {
+                  wishState.subtitleText = d.subtitleText;
+                }
+                wishState.symbolMode = d.symbol === '★' ? 'star' : d.symbol === '✦' ? 'diamond' : d.symbol === '' ? 'none' : 'auto';
+              }
+              wishState.removeExisting = false;
+              wishState.enabled = true;
+              saveWishPrefs();
+              renderWishControls();
+              runProcessingOnly();
+            });
+            wishDetectedActions.appendChild(editBtn);
+
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'wish-preset-btn';
+            removeBtn.textContent = 'Αφαίρεση';
+            removeBtn.addEventListener('click', function () {
+              wishState.enabled = false;
+              wishState.removeExisting = true;
+              renderWishControls();
+              runProcessingOnly();
+            });
+            wishDetectedActions.appendChild(removeBtn);
+          }
+        } else {
+          wishDetectedBanner.hidden = true;
+        }
+      }
+
+      function initWishControls() {
+        loadWishPrefs();
+
+        // Populate quick preset buttons safely via DOM API
+        wishPresetsRow.textContent = '';
+        for (var i = 0; i < WISH_PRESETS.length; i++) {
+          (function (presetIdx) {
+            var preset = WISH_PRESETS[presetIdx];
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'wish-preset-btn';
+            btn.setAttribute('data-wish-preset-index', String(presetIdx));
+            btn.textContent = preset.main;
+            btn.addEventListener('click', function () {
+              var shouldUpdateSub = isDefaultWishSubtitle(wishState.subtitleText);
+              wishState.mainText = preset.main;
+              if (shouldUpdateSub) {
+                wishState.subtitleText = preset.subtitle;
+              }
+              wishState.enabled = true;
+              wishState.removeExisting = false;
+              saveWishPrefs();
+              renderWishControls();
+              runProcessingOnly();
+            });
+            wishPresetsRow.appendChild(btn);
+          })(i);
+        }
+
+        renderWishControls();
       }
 
       function renderImageEffectsPanel() {
@@ -3450,8 +4465,10 @@
             activeLeftTab = 'input';
             tabInputCode.setAttribute('aria-selected', 'true');
             tabInputImages.setAttribute('aria-selected', 'false');
+            tabInputWish.setAttribute('aria-selected', 'false');
             panelInputCode.hidden = false;
             panelInputImages.hidden = true;
+            panelInputWish.hidden = true;
             leftPaneFooterHint.textContent = 'Αυτόματη ζωντανή επεξεργασία';
           }
           return;
@@ -3629,7 +4646,15 @@
           newTab: optNewTabEl.checked,
           applyColor: optBlueColorEl.checked,
           color: getCurrentColorHex(),
-          imageConfigs: buildResolvedImageConfigs()
+          imageConfigs: buildResolvedImageConfigs(),
+          wish: {
+            enabled: wishState.enabled,
+            removeExisting: wishState.removeExisting,
+            style: wishState.style,
+            mainText: wishState.mainText,
+            subtitleText: wishState.subtitleText,
+            symbolMode: wishState.symbolMode
+          }
         };
 
         var result = processEfrontHtml(rawHtml, options);
@@ -3644,12 +4669,13 @@
         renderLinkDetails(result);
 
         if (activeTab === 'preview') {
-          updatePreview(result.html);
+          updatePreview(result.html, activeLeftTab === 'wish');
         }
       }
 
       function runProcessing() {
         syncDetectedImagesFromInput(inputEl.value);
+        syncDetectedWishFromInput(inputEl.value);
         runProcessingOnly();
       }
 
@@ -3673,7 +4699,7 @@
         panelPreview.hidden = isCode;
 
         if (!isCode) {
-          updatePreview(outputEl.value);
+          updatePreview(outputEl.value, activeLeftTab === 'wish');
         }
       }
 
@@ -3808,10 +4834,17 @@
           showCaption: false,
           captionText: ''
         };
+        wishState.enabled = false;
+        wishState.removeExisting = false;
+        wishState.detected = null;
+        wishState.lastRawSignature = '';
         renderImageEffectsPanel();
+        renderWishControls();
         runProcessing();
-        updatePreview('');
-        inputEl.focus();
+        updatePreview('', false);
+        if (activeLeftTab === 'input') {
+          inputEl.focus();
+        }
       });
 
       imgModeAllBtn.addEventListener('click', function () {
@@ -3863,6 +4896,77 @@
 
       tabInputImages.addEventListener('click', function () {
         setActiveLeftTab('images', true);
+      });
+
+      tabInputWish.addEventListener('click', function () {
+        setActiveLeftTab('wish', true);
+      });
+
+      // Closing Wish controls event listeners
+      wishEnabledToggle.addEventListener('change', function () {
+        wishState.enabled = wishEnabledToggle.checked;
+        if (wishState.enabled) {
+          wishState.removeExisting = false;
+        }
+        renderWishControls();
+        runProcessingOnly();
+      });
+
+      wishStyleList.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-wish-style]');
+        if (!btn) return;
+        var nextStyle = btn.getAttribute('data-wish-style');
+        if (WISH_VALID_STYLES.indexOf(nextStyle) === -1) return;
+        wishState.style = nextStyle;
+        wishState.enabled = true;
+        wishState.removeExisting = false;
+        saveWishPrefs();
+        renderWishControls();
+        runProcessingOnly();
+      });
+
+      wishMainInput.addEventListener('input', function () {
+        wishState.mainText = wishMainInput.value;
+        if (!wishState.enabled && wishState.mainText.trim()) {
+          wishState.enabled = true;
+          wishState.removeExisting = false;
+        }
+        saveWishPrefs();
+        renderWishControls();
+        runProcessingOnly();
+      });
+
+      wishSubtitleInput.addEventListener('input', function () {
+        wishState.subtitleText = wishSubtitleInput.value;
+        if (!wishState.enabled) {
+          wishState.enabled = true;
+          wishState.removeExisting = false;
+        }
+        saveWishPrefs();
+        renderWishControls();
+        runProcessingOnly();
+      });
+
+      wishSymbolsRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-wish-symbol]');
+        if (!btn) return;
+        var symMode = btn.getAttribute('data-wish-symbol');
+        if (WISH_VALID_SYMBOLS.indexOf(symMode) === -1) return;
+        wishState.symbolMode = symMode;
+        wishState.enabled = true;
+        wishState.removeExisting = false;
+        saveWishPrefs();
+        renderWishControls();
+        runProcessingOnly();
+      });
+
+      resetWishBtn.addEventListener('click', function () {
+        wishState.mainText = WISH_PRESETS[0].main;
+        wishState.subtitleText = WISH_PRESETS[0].subtitle;
+        wishState.symbolMode = 'auto';
+        saveWishPrefs();
+        renderWishControls();
+        runProcessingOnly();
       });
 
       imageControlsContainer.addEventListener('scroll', closeOpenDropdown);
@@ -4051,6 +5155,7 @@
       // Initialize
       initAppVersion();
       initTheme();
+      initWishControls();
       syncColorControlsState();
       runProcessing();
     })();
