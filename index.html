@@ -1340,6 +1340,63 @@
       cursor: pointer;
     }
 
+    /* Image Alignment Segmented Control (Proposal 1, v0.5) */
+    .img-align-label {
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      min-height: 34px;
+      min-width: 82px;
+    }
+
+    .img-align-segmented {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 3px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .img-align-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 9px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .img-align-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .img-align-btn[aria-checked="true"] {
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .img-align-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
     .img-text-input {
       height: 36px;
       padding: 0 10px;
@@ -1399,6 +1456,22 @@
 
     .img-apply-all-link:hover {
       background-color: var(--accent-soft);
+    }
+
+    .img-detected-note {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .img-global-detected-note {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.4;
     }
 
     .seg-tab[hidden] {
@@ -1855,7 +1928,7 @@
           </svg>
           <div class="brand-text">
             <h1 class="brand">Μορφοποίηση Πηγαίου Κώδικα eFront</h1>
-            <span class="brand-version">Έκδοση <span data-app-version>0.4</span></span>
+            <span class="brand-version">Έκδοση <span data-app-version>0.6</span></span>
           </div>
         </div>
         <div class="topbar-actions">
@@ -2300,7 +2373,7 @@
           </svg>
           <div>
             <h2 id="aboutModalTitle" class="modal-title">Μορφοποίηση Πηγαίου Κώδικα eFront</h2>
-            <p class="modal-version">Έκδοση <span data-app-version>0.4</span></p>
+            <p class="modal-version">Έκδοση <span data-app-version>0.6</span></p>
           </div>
         </div>
         <button type="button" id="aboutCloseIconBtn" class="btn btn-ghost btn-icon" aria-label="Κλείσιμο παραθύρου πληροφοριών" title="Κλείσιμο">
@@ -2355,7 +2428,7 @@
      * Αλλάξτε καρφωτά την τιμή της σταθεράς APP_VERSION παρακάτω ώστε να
      * ενημερωθεί αυτόματα η έκδοση στην επικεφαλίδα και στο παράθυρο πληροφοριών.
      * ========================================================================= */
-    const APP_VERSION = '0.4';
+    const APP_VERSION = '0.6';
 
     (function () {
       'use strict';
@@ -2488,12 +2561,61 @@
         return IMAGE_EFFECTS[0];
       }
 
+      var IMAGE_ALIGNS = [
+        {
+          id: 'default',
+          label: 'Αρχική',
+          title: 'Διατήρηση αρχικής στοίχισης εικόνας',
+          icon: null
+        },
+        {
+          id: 'left',
+          label: 'Αριστερά',
+          title: 'Στοίχιση εικόνας αριστερά',
+          icon: [
+            { tag: 'line', attrs: { x1: '3', y1: '6', x2: '21', y2: '6' } },
+            { tag: 'line', attrs: { x1: '3', y1: '12', x2: '15', y2: '12' } },
+            { tag: 'line', attrs: { x1: '3', y1: '18', x2: '18', y2: '18' } }
+          ]
+        },
+        {
+          id: 'center',
+          label: 'Κέντρο',
+          title: 'Στοίχιση εικόνας στο κέντρο',
+          icon: [
+            { tag: 'line', attrs: { x1: '3', y1: '6', x2: '21', y2: '6' } },
+            { tag: 'line', attrs: { x1: '6', y1: '12', x2: '18', y2: '12' } },
+            { tag: 'line', attrs: { x1: '4', y1: '18', x2: '20', y2: '18' } }
+          ]
+        },
+        {
+          id: 'right',
+          label: 'Δεξιά',
+          title: 'Στοίχιση εικόνας δεξιά',
+          icon: [
+            { tag: 'line', attrs: { x1: '3', y1: '6', x2: '21', y2: '6' } },
+            { tag: 'line', attrs: { x1: '9', y1: '12', x2: '21', y2: '12' } },
+            { tag: 'line', attrs: { x1: '6', y1: '18', x2: '21', y2: '18' } }
+          ]
+        }
+      ];
+
+      function getAlignLabel(alignId) {
+        for (var i = 0; i < IMAGE_ALIGNS.length; i++) {
+          if (IMAGE_ALIGNS[i].id === alignId) {
+            return alignId === 'default' ? '' : IMAGE_ALIGNS[i].label;
+          }
+        }
+        return '';
+      }
+
       var imageState = {
         mode: 'all', // 'all' | 'per-image'
         detected: [],
         lastSignature: '',
         global: {
           effect: 'none',
+          align: 'default', // 'default' | 'left' | 'center' | 'right'
           showBadge: true,
           badgeText: 'ΘΕΩΡΙΑ / ΚΑΝΟΝΑΣ',
           showCaption: false,
@@ -2565,6 +2687,15 @@
           return ('#' + h).toUpperCase();
         }
 
+        // Fast-path rgb(r, g, b) — common when eFront TinyMCE converts hex to rgb()
+        var rgbMatch = cleaned.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i);
+        if (rgbMatch) {
+          var r = Math.min(255, parseInt(rgbMatch[1], 10));
+          var g = Math.min(255, parseInt(rgbMatch[2], 10));
+          var b = Math.min(255, parseInt(rgbMatch[3], 10));
+          return ('#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)).toUpperCase();
+        }
+
         if (!colorProbeCtx) return cleaned.toLowerCase();
 
         // Validate against two sentinels to detect invalid CSS color strings
@@ -2584,6 +2715,40 @@
           return firstPass.toUpperCase();
         }
         return firstPass.toLowerCase();
+      }
+
+      function parseStyleMap(styleStr) {
+        var decls = parseInlineStyle(styleStr);
+        var map = Object.create(null);
+        for (var i = 0; i < decls.length; i++) {
+          map[decls[i].name.toLowerCase()] = decls[i].value;
+        }
+        return map;
+      }
+
+      function extractNormalizedColors(valueStr) {
+        var colors = [];
+        if (!valueStr || typeof valueStr !== 'string') return colors;
+        var tokens = valueStr.match(/#[0-9a-f]{3,6}\b|rgba?\([^)]*\)/gi) || [];
+        for (var i = 0; i < tokens.length; i++) {
+          var norm = normalizeCssColor(tokens[i]);
+          if (norm) colors.push(norm);
+        }
+        if (colors.length === 0) {
+          var singleNorm = normalizeCssColor(valueStr);
+          if (singleNorm) colors.push(singleNorm);
+        }
+        return colors;
+      }
+
+      function styleValueHasColor(valueStr, targetHex) {
+        if (!valueStr || !targetHex) return false;
+        var upperTarget = targetHex.toUpperCase();
+        var colors = extractNormalizedColors(valueStr);
+        for (var i = 0; i < colors.length; i++) {
+          if (colors[i] === upperTarget) return true;
+        }
+        return false;
       }
 
       /**
@@ -2710,8 +2875,66 @@
 
       /**
        * Detect if an <img> is already wrapped in a generated or pasted eFront image card <div>,
-       * so changing styles or re-running never double-wraps cards.
+       * and classify its exact effect, badge, and caption — even if eFront stripped data-* attributes
+       * and converted #hex colors into rgb(...) declarations.
        */
+      function classifyImageCardEffect(parent) {
+        var validEffects = ['shadow', 'theory', 'sos', 'classic'];
+        var attrEffect = (parent.getAttribute('data-efront-img-card') || '').toLowerCase().trim();
+        if (validEffects.indexOf(attrEffect) !== -1) {
+          return attrEffect;
+        }
+
+        var styleMap = parseStyleMap(parent.getAttribute('style') || '');
+        var displayVal = (styleMap['display'] || '').toLowerCase();
+        var hasInlineBlock = displayVal.indexOf('inline-block') !== -1;
+        var hasBorderRadius = Boolean(styleMap['border-radius']);
+        var hasBoxShadow = Boolean(styleMap['box-shadow'] && styleMap['box-shadow'].toLowerCase() !== 'none');
+
+        if (!hasInlineBlock || (!hasBorderRadius && !hasBoxShadow)) {
+          return 'none';
+        }
+
+        var borderLeftVal = (styleMap['border-left'] || '') + ' ' + (styleMap['border-left-color'] || '');
+        var borderVal = (styleMap['border'] || '') + ' ' + (styleMap['border-color'] || '');
+        var bgVal = (styleMap['background-color'] || '') + ' ' + (styleMap['background'] || '');
+
+        // 1. Theory / Rule card (blue left bar #2563EB, soft blue bg #F8FAFC, border #DBEAFE)
+        if (
+          styleValueHasColor(borderLeftVal, '#2563EB') ||
+          (styleValueHasColor(bgVal, '#F8FAFC') && styleValueHasColor(borderVal, '#DBEAFE'))
+        ) {
+          return 'theory';
+        }
+
+        // 2. SOS / Warning card (amber left bar #D97706, warm amber bg #FFFBEB, border #FDE68A)
+        if (
+          styleValueHasColor(borderLeftVal, '#D97706') ||
+          styleValueHasColor(bgVal, '#FFFBEB') ||
+          styleValueHasColor(borderVal, '#FDE68A')
+        ) {
+          return 'sos';
+        }
+
+        // 3. Classic grey frame (#F9F9F9 bg or #CCCCCC border)
+        if (
+          styleValueHasColor(bgVal, '#F9F9F9') ||
+          styleValueHasColor(borderVal, '#CCCCCC')
+        ) {
+          return 'classic';
+        }
+
+        // 4. Modern shadow card (box-shadow + white bg #FFFFFF or #E5E7EB border)
+        if (
+          hasBoxShadow &&
+          (styleValueHasColor(bgVal, '#FFFFFF') || styleValueHasColor(borderVal, '#E5E7EB') || hasBorderRadius)
+        ) {
+          return 'shadow';
+        }
+
+        return 'none';
+      }
+
       function detectExistingImageCard(img) {
         var target = img;
         var parent = img.parentElement;
@@ -2728,43 +2951,54 @@
           parent = parent.parentElement;
         }
 
+        var emptyResult = {
+          wrapper: null,
+          target: target,
+          existingEffect: 'none',
+          existingHasBadge: false,
+          existingBadge: '',
+          existingHasCaption: false,
+          existingCaption: ''
+        };
+
         if (!parent || parent.tagName !== 'DIV') {
-          return { wrapper: null, target: target, existingBadge: '', existingCaption: '' };
+          return emptyResult;
         }
 
-        var isCard = parent.hasAttribute('data-efront-img-card');
-        if (!isCard) {
-          var styleStr = (parent.getAttribute('style') || '').toLowerCase();
-          var looksLikeCardStyle =
-            styleStr.indexOf('inline-block') !== -1 &&
-            styleStr.indexOf('border-radius') !== -1 &&
-            styleStr.indexOf('border') !== -1;
+        var hasDataAttr = parent.hasAttribute('data-efront-img-card');
+        var detectedEffect = classifyImageCardEffect(parent);
+        if (detectedEffect === 'none') {
+          return emptyResult;
+        }
 
-          if (looksLikeCardStyle) {
-            var elems = Array.prototype.slice.call(parent.children);
-            var nonSpanValid = 0;
-            var spanCount = 0;
-            var otherCount = 0;
-            for (var i = 0; i < elems.length; i++) {
-              if (elems[i] === target) {
-                nonSpanValid++;
-              } else if (elems[i].tagName === 'SPAN') {
-                spanCount++;
-              } else {
-                otherCount++;
-              }
+        // Structural validation when data-efront-img-card was stripped by eFront
+        if (!hasDataAttr) {
+          if (!hasOnlyWhitespaceOutsideChildren(parent)) {
+            return emptyResult;
+          }
+          var elems = Array.prototype.slice.call(parent.children);
+          var nonSpanValid = 0;
+          var spanCount = 0;
+          var otherCount = 0;
+          for (var i = 0; i < elems.length; i++) {
+            if (elems[i] === target) {
+              nonSpanValid++;
+            } else if (elems[i].tagName === 'SPAN') {
+              spanCount++;
+            } else if (elems[i].tagName === 'BR') {
+              // Tolerate stray <br> occasionally inserted by TinyMCE/eFront
+            } else {
+              otherCount++;
             }
-            if (nonSpanValid === 1 && otherCount === 0 && spanCount <= 2) {
-              isCard = true;
-            }
+          }
+          if (nonSpanValid !== 1 || otherCount > 0 || spanCount > 2) {
+            return emptyResult;
           }
         }
 
-        if (!isCard) {
-          return { wrapper: null, target: target, existingBadge: '', existingCaption: '' };
-        }
-
+        var existingHasBadge = false;
         var existingBadge = '';
+        var existingHasCaption = false;
         var existingCaption = '';
         var children = Array.prototype.slice.call(parent.children);
         var seenTarget = false;
@@ -2773,9 +3007,11 @@
             seenTarget = true;
           } else if (children[j].tagName === 'SPAN') {
             var txt = (children[j].textContent || '').trim();
-            if (!seenTarget && !existingBadge) {
+            if (!seenTarget && !existingHasBadge) {
+              existingHasBadge = Boolean(txt);
               existingBadge = txt;
-            } else if (seenTarget && !existingCaption) {
+            } else if (seenTarget && !existingHasCaption) {
+              existingHasCaption = Boolean(txt);
               existingCaption = txt;
             }
           }
@@ -2784,7 +3020,10 @@
         return {
           wrapper: parent,
           target: target,
+          existingEffect: detectedEffect,
+          existingHasBadge: existingHasBadge,
           existingBadge: existingBadge,
+          existingHasCaption: existingHasCaption,
           existingCaption: existingCaption
         };
       }
@@ -2809,6 +3048,116 @@
         return 'Εικόνα #' + (index + 1);
       }
 
+      function isSoleElementChild(parent, child) {
+        if (!parent || parent.children.length !== 1 || parent.children[0] !== child) return false;
+        for (var i = 0; i < parent.childNodes.length; i++) {
+          var n = parent.childNodes[i];
+          if (n.nodeType === 3 && n.nodeValue.trim().length > 0) return false;
+        }
+        return true;
+      }
+
+      function detectInlineElementAlign(el) {
+        if (!el) return '';
+        var attrAlign = (el.getAttribute('data-efront-img-align') || '').toLowerCase().trim();
+        if (attrAlign === 'left' || attrAlign === 'center' || attrAlign === 'right') {
+          return attrAlign;
+        }
+
+        var styleMap = parseStyleMap(el.getAttribute('style') || '');
+        var displayVal = (styleMap['display'] || '').toLowerCase();
+        if (displayVal.indexOf('block') === -1 || displayVal.indexOf('inline-block') !== -1) {
+          return '';
+        }
+
+        var ml = (styleMap['margin-left'] || '').toLowerCase().trim();
+        var mr = (styleMap['margin-right'] || '').toLowerCase().trim();
+        if (ml === 'auto' && mr === 'auto') return 'center';
+        if (ml === 'auto' && (mr === '0' || mr === '0px')) return 'right';
+        if ((ml === '0' || ml === '0px') && mr === 'auto') return 'left';
+
+        var marginVal = (styleMap['margin'] || '').toLowerCase().trim();
+        if (marginVal) {
+          var parts = marginVal.split(/\s+/);
+          if (parts.length === 2 && parts[1] === 'auto') {
+            return 'center';
+          }
+          if (parts.length === 4) {
+            var rightPart = parts[1];
+            var leftPart = parts[3];
+            if (leftPart === 'auto' && rightPart === 'auto') return 'center';
+            if (leftPart === 'auto' && (rightPart === '0' || rightPart === '0px')) return 'right';
+            if ((leftPart === '0' || leftPart === '0px') && rightPart === 'auto') return 'left';
+          }
+        }
+        return '';
+      }
+
+      function detectExistingAlignWrapper(node, allowInlineFallback) {
+        var parent = node ? node.parentElement : null;
+        if (parent && isSoleElementChild(parent, node)) {
+          var isDiv = parent.tagName === 'DIV';
+          var isPlainP = parent.tagName === 'P' && !parent.hasAttribute('id') && !parent.hasAttribute('class');
+
+          if (isDiv) {
+            var attrAlign = (parent.getAttribute('data-efront-img-align') || '').toLowerCase().trim();
+            if (attrAlign === 'left' || attrAlign === 'center' || attrAlign === 'right') {
+              return { alignWrapper: parent, alignSource: 'div', existingAlign: attrAlign };
+            }
+          }
+
+          if (isDiv || isPlainP) {
+            // Structural fallback if eFront stripped data-efront-img-align or used <p style="text-align: ...">
+            var decls = parseInlineStyle(parent.getAttribute('style') || '');
+            var textAlignVal = '';
+            var hasOtherProp = false;
+            for (var i = 0; i < decls.length; i++) {
+              var prop = decls[i].name.toLowerCase();
+              var val = decls[i].value.toLowerCase().trim();
+              if (prop === 'text-align' && (val === 'left' || val === 'center' || val === 'right')) {
+                textAlignVal = val;
+              } else if (
+                prop !== 'margin' &&
+                prop !== 'margin-top' &&
+                prop !== 'margin-bottom' &&
+                prop !== 'margin-left' &&
+                prop !== 'margin-right'
+              ) {
+                hasOtherProp = true;
+              }
+            }
+            if (textAlignVal && !hasOtherProp) {
+              return { alignWrapper: parent, alignSource: isDiv ? 'div' : 'p', existingAlign: textAlignVal };
+            }
+          }
+        }
+
+        if (allowInlineFallback) {
+          var inlineAlign = detectInlineElementAlign(node);
+          if (inlineAlign) {
+            return { alignWrapper: null, alignSource: 'inline', existingAlign: inlineAlign };
+          }
+        }
+
+        return { alignWrapper: null, alignSource: '', existingAlign: '' };
+      }
+
+      function detectImageFullState(img) {
+        var cardInfo = detectExistingImageCard(img);
+        var innerTop = cardInfo.wrapper || cardInfo.target;
+        var alignInfo = detectExistingAlignWrapper(innerTop, !cardInfo.wrapper);
+        return {
+          cardInfo: cardInfo,
+          alignInfo: alignInfo,
+          existingEffect: cardInfo.existingEffect,
+          existingAlign: alignInfo.existingAlign || 'default',
+          existingHasBadge: cardInfo.existingHasBadge,
+          existingBadge: cardInfo.existingBadge,
+          existingHasCaption: cardInfo.existingHasCaption,
+          existingCaption: cardInfo.existingCaption
+        };
+      }
+
       function inspectImagesInHtml(rawHtml) {
         if (!rawHtml || !rawHtml.trim()) return [];
         var parsed = parseHtmlInput(rawHtml);
@@ -2821,20 +3170,24 @@
           var img = imgs[i];
           var src = (img.getAttribute('src') || '').trim();
           var alt = (img.getAttribute('alt') || '').trim();
-          var cardInfo = detectExistingImageCard(img);
+          var fullState = detectImageFullState(img);
           list.push({
             index: i,
             src: src,
             alt: alt,
             label: getShortImageLabel(src, alt, i),
-            existingBadge: cardInfo.existingBadge,
-            existingCaption: cardInfo.existingCaption
+            existingEffect: fullState.existingEffect,
+            existingAlign: fullState.existingAlign,
+            existingHasBadge: fullState.existingHasBadge,
+            existingBadge: fullState.existingBadge,
+            existingHasCaption: fullState.existingHasCaption,
+            existingCaption: fullState.existingCaption
           });
         }
         return list;
       }
 
-      function mergeImgInlineStyle(img, styleOverrides) {
+      function mergeImgInlineStyle(img, styleOverrides, preserveBorder) {
         var existing = parseInlineStyle(img.getAttribute('style') || '');
         var overrideKeys = Object.keys(styleOverrides);
         var overrideMap = Object.create(null);
@@ -2845,7 +3198,14 @@
         var preserved = [];
         for (var i = 0; i < existing.length; i++) {
           var lowerName = existing[i].name.toLowerCase();
-          if (!overrideMap[lowerName] && lowerName !== 'margin' && lowerName !== 'border') {
+          var dropMargin =
+            lowerName === 'margin' ||
+            lowerName === 'margin-left' ||
+            lowerName === 'margin-right' ||
+            lowerName === 'margin-top' ||
+            lowerName === 'margin-bottom';
+          var dropBorder = !preserveBorder && (lowerName === 'border' || lowerName === 'border-radius');
+          if (!overrideMap[lowerName] && !dropMargin && !dropBorder) {
             preserved.push(existing[i]);
           }
         }
@@ -2861,19 +3221,237 @@
           finalDecls.push(preserved[p]);
         }
 
-        img.setAttribute('style', serializeInlineStyle(finalDecls));
+        var serialized = serializeInlineStyle(finalDecls);
+        if (serialized) {
+          img.setAttribute('style', serialized);
+        } else {
+          img.removeAttribute('style');
+        }
       }
 
-      function applyImageCardToElement(doc, img, cfg) {
-        if (!cfg || !cfg.effect || cfg.effect === 'none') {
+      function stripGeneratedImageStyles(el, stripCardBorder) {
+        if (!el || !el.hasAttribute('style')) return;
+        var decls = parseInlineStyle(el.getAttribute('style') || '');
+        var kept = [];
+        for (var i = 0; i < decls.length; i++) {
+          var name = decls[i].name.toLowerCase();
+          var val = decls[i].value.toLowerCase().trim();
+          if (
+            name === 'display' && (val === 'block' || val === 'inline-block')
+          ) {
+            continue;
+          }
+          if (
+            name === 'margin' ||
+            name === 'margin-left' ||
+            name === 'margin-right'
+          ) {
+            continue;
+          }
+          if (stripCardBorder && name === 'border-radius' && val === '4px') {
+            continue;
+          }
+          if (
+            stripCardBorder &&
+            name === 'border' &&
+            (styleValueHasColor(val, '#E2E8F0') ||
+              styleValueHasColor(val, '#FCD34D') ||
+              styleValueHasColor(val, '#E5E7EB'))
+          ) {
+            continue;
+          }
+          kept.push(decls[i]);
+        }
+        var serialized = serializeInlineStyle(kept);
+        if (serialized) {
+          el.setAttribute('style', serialized);
+        } else {
+          el.removeAttribute('style');
+        }
+      }
+
+      function isPlainImageOnlyParagraph(node) {
+        var p = node ? node.parentElement : null;
+        if (!p || p.tagName !== 'P' || !isSoleElementChild(p, node)) return null;
+        if (p.hasAttribute('id') || p.hasAttribute('class')) return null;
+        return p;
+      }
+
+      function isImageConfigMatchingDetected(cfg, det) {
+        if (!cfg || !det) return false;
+        var cfgEffect = cfg.effect || 'none';
+        var detEffect = det.existingEffect || 'none';
+        var cfgAlign = cfg.align || 'default';
+        var detAlign = det.existingAlign || 'default';
+
+        if (cfgEffect !== detEffect || cfgAlign !== detAlign) {
           return false;
         }
 
-        var effect = cfg.effect;
-        var cardInfo = detectExistingImageCard(img);
+        if (cfgEffect === 'none') {
+          return true;
+        }
+
+        var meta = getEffectMeta(cfgEffect);
+        if (meta.supportsBadge) {
+          var cfgBadge = cfg.showBadge ? (cfg.badgeText || '').trim() : '';
+          var detBadge = det.existingHasBadge ? (det.existingBadge || '').trim() : '';
+          if (cfgBadge !== detBadge) {
+            return false;
+          }
+        }
+
+        var cfgCap = cfg.showCaption ? (cfg.captionText || '').trim() : '';
+        var detCap = det.existingHasCaption ? (det.existingCaption || '').trim() : '';
+        if (cfgCap !== detCap) {
+          return false;
+        }
+
+        return true;
+      }
+
+      /**
+       * Apply, update, preserve, or cleanly remove an image card / alignment.
+       * Returns: 'modified' | 'unchanged-formatted' | 'none'
+       */
+      function applyImageCardToElement(doc, img, cfg) {
+        if (!cfg) return 'none';
+
+        var det = detectImageFullState(img);
+        var effect = cfg.effect || 'none';
+        var align = cfg.align || 'default';
+        var hasEffect = effect !== 'none';
+        var hasAlign = align === 'left' || align === 'center' || align === 'right';
+
+        // Strict round-trip idempotency: if current UI config matches what was detected in input,
+        // leave the DOM completely untouched so pasted eFront HTML stays verbatim identical.
+        if (isImageConfigMatchingDetected(cfg, det)) {
+          return det.existingEffect !== 'none' || det.existingAlign !== 'default' ? 'unchanged-formatted' : 'none';
+        }
+
+        var cardInfo = det.cardInfo;
+        var alignInfo = det.alignInfo;
         var target = cardInfo.target;
-        var existingWrapper = cardInfo.wrapper;
-        var previousOuterHtml = existingWrapper ? existingWrapper.outerHTML : null;
+        var existingCardWrapper = cardInfo.wrapper;
+        var existingAlignWrapper = alignInfo.alignWrapper;
+        var innerTop = existingCardWrapper || target;
+        var outerTop = existingAlignWrapper || innerTop;
+        var soleParentP = alignInfo.alignSource === 'p' ? existingAlignWrapper : isPlainImageOnlyParagraph(outerTop);
+        var insideMixedParagraph = Boolean(outerTop.closest && outerTop.closest('p')) && !soleParentP;
+
+        // Path 0: Cleanly remove existing card effect and/or alignment (user set effect='none' & align='default')
+        if (!hasEffect && !hasAlign) {
+          if (target.hasAttribute('data-efront-img-align')) {
+            target.removeAttribute('data-efront-img-align');
+          }
+          if (existingCardWrapper) {
+            stripGeneratedImageStyles(img, true);
+          } else if (alignInfo.alignSource === 'inline' || existingAlignWrapper) {
+            stripGeneratedImageStyles(target, false);
+            if (target !== img) {
+              stripGeneratedImageStyles(img, false);
+            }
+          }
+
+          if (existingAlignWrapper && alignInfo.alignSource === 'p') {
+            // Keep clean <p>, strip text-align from it, and unwrap any inner card
+            var pDecls = parseInlineStyle(existingAlignWrapper.getAttribute('style') || '').filter(function (d) {
+              return d.name.toLowerCase() !== 'text-align';
+            });
+            var pSerialized = serializeInlineStyle(pDecls);
+            if (pSerialized) {
+              existingAlignWrapper.setAttribute('style', pSerialized);
+            } else {
+              existingAlignWrapper.removeAttribute('style');
+            }
+            if (existingCardWrapper && existingCardWrapper.parentNode) {
+              existingCardWrapper.parentNode.replaceChild(target, existingCardWrapper);
+            }
+            return 'modified';
+          }
+
+          var unwrapNode = existingAlignWrapper || existingCardWrapper;
+          if (unwrapNode && unwrapNode.parentNode) {
+            unwrapNode.parentNode.replaceChild(target, unwrapNode);
+            return 'modified';
+          }
+          return alignInfo.alignSource === 'inline' ? 'modified' : 'none';
+        }
+
+        // Path 1: Plain image alignment (effect === 'none', align is left | center | right)
+        if (!hasEffect && hasAlign) {
+          // If an existing card wrapper was present, unwrap it because user explicitly chose "Χωρίς εφέ"
+          if (existingCardWrapper) {
+            stripGeneratedImageStyles(img, true);
+          }
+
+          if (insideMixedParagraph) {
+            if (existingCardWrapper && existingCardWrapper.parentNode) {
+              existingCardWrapper.parentNode.replaceChild(target, existingCardWrapper);
+            }
+            var prevTargetHtml = target.outerHTML;
+            var marginVal = align === 'center' ? '10px auto' : align === 'right' ? '10px 0 10px auto' : '10px auto 10px 0';
+            target.setAttribute('data-efront-img-align', align);
+            mergeImgInlineStyle(
+              target,
+              {
+                'display': 'block',
+                'max-width': '100%',
+                'height': 'auto',
+                'margin': marginVal
+              },
+              true
+            );
+            return target.outerHTML !== prevTargetHtml || Boolean(existingCardWrapper) ? 'modified' : 'unchanged-formatted';
+          }
+
+          var replaceTarget = existingAlignWrapper || soleParentP || existingCardWrapper || target;
+          var parentForAlign = replaceTarget.parentNode;
+          if (!parentForAlign) return 'none';
+
+          var prevAlignHtml = existingAlignWrapper ? existingAlignWrapper.outerHTML : null;
+
+          if (target.hasAttribute('data-efront-img-align')) {
+            target.removeAttribute('data-efront-img-align');
+          }
+          mergeImgInlineStyle(
+            img,
+            {
+              'max-width': '100%',
+              'height': 'auto',
+              'display': 'inline-block'
+            },
+            !existingCardWrapper
+          );
+
+          var alignDiv = doc.createElement('div');
+          alignDiv.setAttribute('data-efront-img-align', align);
+          alignDiv.setAttribute('style', 'text-align: ' + align + '; margin: 10px 0 24px 0;');
+
+          parentForAlign.insertBefore(alignDiv, replaceTarget);
+          alignDiv.appendChild(doc.createTextNode('\n  '));
+          alignDiv.appendChild(target);
+          alignDiv.appendChild(doc.createTextNode('\n'));
+
+          if (replaceTarget !== target && replaceTarget.parentNode) {
+            replaceTarget.parentNode.removeChild(replaceTarget);
+          }
+
+          if (prevAlignHtml !== null && alignDiv.outerHTML === prevAlignHtml) {
+            return 'unchanged-formatted';
+          }
+          return 'modified';
+        }
+
+        // Path 2: Card effect (with optional outer alignment wrapper)
+        var effectiveAlign = hasAlign ? align : '';
+        var cardMargin = effectiveAlign ? '0' : '10px 0 24px 0';
+        var replaceNode = existingAlignWrapper || soleParentP || existingCardWrapper || target;
+        var previousOuterHtml = existingAlignWrapper
+          ? existingAlignWrapper.outerHTML
+          : existingCardWrapper
+            ? existingCardWrapper.outerHTML
+            : null;
 
         var meta = getEffectMeta(effect);
         var badgeText = meta.supportsBadge && cfg.showBadge ? (cfg.badgeText || '').trim() : '';
@@ -2886,9 +3464,9 @@
 
         if (effect === 'shadow') {
           if (captionText) {
-            wrapperStyle = 'display: inline-block; margin: 10px 0 24px 0; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); text-align: center; max-width: 100%;';
+            wrapperStyle = 'display: inline-block; margin: ' + cardMargin + '; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); text-align: center; max-width: 100%;';
           } else {
-            wrapperStyle = 'display: inline-block; margin: 10px 0 24px 0; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); max-width: 100%;';
+            wrapperStyle = 'display: inline-block; margin: ' + cardMargin + '; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); max-width: 100%;';
           }
           imgStyles = {
             'max-width': '100%',
@@ -2900,9 +3478,9 @@
           captionStyle = 'display: block; margin-top: 8px; font-size: 13px; color: #4b5563; font-style: italic;';
         } else if (effect === 'theory') {
           if (badgeText || captionText) {
-            wrapperStyle = 'display: inline-block; margin: 10px 0 24px 0; padding: 12px 14px; border: 1px solid #dbeafe; border-left: 5px solid #2563eb; border-radius: 6px; background-color: #f8fafc; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05); text-align: left; max-width: 100%;';
+            wrapperStyle = 'display: inline-block; margin: ' + cardMargin + '; padding: 12px 14px; border: 1px solid #dbeafe; border-left: 5px solid #2563eb; border-radius: 6px; background-color: #f8fafc; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05); text-align: left; max-width: 100%;';
           } else {
-            wrapperStyle = 'display: inline-block; margin: 10px 0 24px 0; padding: 10px 12px; border: 1px solid #dbeafe; border-left: 5px solid #2563eb; border-radius: 6px; background-color: #f8fafc; max-width: 100%;';
+            wrapperStyle = 'display: inline-block; margin: ' + cardMargin + '; padding: 10px 12px; border: 1px solid #dbeafe; border-left: 5px solid #2563eb; border-radius: 6px; background-color: #f8fafc; max-width: 100%;';
           }
           badgeStyle = 'display: inline-block; background-color: #2563eb; color: #ffffff; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; letter-spacing: 0.5px;';
           imgStyles = {
@@ -2915,9 +3493,9 @@
           captionStyle = 'display: block; margin-top: 8px; font-size: 13px; color: #475569; font-style: italic; text-align: center;';
         } else if (effect === 'sos') {
           if (badgeText || captionText) {
-            wrapperStyle = 'display: inline-block; margin: 10px 0 24px 0; padding: 12px 14px; border: 1px solid #fde68a; border-left: 5px solid #d97706; border-radius: 6px; background-color: #fffbeb; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05); text-align: left; max-width: 100%;';
+            wrapperStyle = 'display: inline-block; margin: ' + cardMargin + '; padding: 12px 14px; border: 1px solid #fde68a; border-left: 5px solid #d97706; border-radius: 6px; background-color: #fffbeb; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05); text-align: left; max-width: 100%;';
           } else {
-            wrapperStyle = 'display: inline-block; margin: 10px 0 24px 0; padding: 10px 12px; border: 1px solid #fde68a; border-left: 5px solid #d97706; border-radius: 6px; background-color: #fffbeb; max-width: 100%;';
+            wrapperStyle = 'display: inline-block; margin: ' + cardMargin + '; padding: 10px 12px; border: 1px solid #fde68a; border-left: 5px solid #d97706; border-radius: 6px; background-color: #fffbeb; max-width: 100%;';
           }
           badgeStyle = 'display: inline-block; background-color: #d97706; color: #ffffff; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; letter-spacing: 0.5px;';
           imgStyles = {
@@ -2930,8 +3508,8 @@
           captionStyle = 'display: block; margin-top: 8px; font-size: 13px; color: #78350f; font-style: italic; text-align: center;';
         } else if (effect === 'classic') {
           wrapperStyle = captionText
-            ? 'display: inline-block; margin: 10px 0 24px 0; padding: 10px; border: 1px solid #cccccc; border-radius: 6px; background-color: #f9f9f9; text-align: center; max-width: 100%;'
-            : 'display: inline-block; margin: 10px 0 24px 0; padding: 10px; border: 1px solid #cccccc; border-radius: 6px; background-color: #f9f9f9; max-width: 100%;';
+            ? 'display: inline-block; margin: ' + cardMargin + '; padding: 10px; border: 1px solid #cccccc; border-radius: 6px; background-color: #f9f9f9; text-align: center; max-width: 100%;'
+            : 'display: inline-block; margin: ' + cardMargin + '; padding: 10px; border: 1px solid #cccccc; border-radius: 6px; background-color: #f9f9f9; max-width: 100%;';
           imgStyles = {
             'max-width': '100%',
             'height': 'auto',
@@ -2941,7 +3519,11 @@
           };
           captionStyle = 'display: block; margin-top: 8px; font-size: 13px; color: #4b5563; font-style: italic; text-align: center;';
         } else {
-          return false;
+          return 'none';
+        }
+
+        if (target.hasAttribute('data-efront-img-align')) {
+          target.removeAttribute('data-efront-img-align');
         }
 
         var wrapper = doc.createElement('div');
@@ -2956,34 +3538,55 @@
           wrapper.appendChild(badgeSpan);
         }
 
-        mergeImgInlineStyle(img, imgStyles);
+        mergeImgInlineStyle(img, imgStyles, false);
 
-        var parentToInsert = existingWrapper ? existingWrapper.parentNode : target.parentNode;
-        var referenceNode = existingWrapper || target;
-        if (!parentToInsert) return false;
+        var parentToInsert = replaceNode.parentNode;
+        if (!parentToInsert) return 'none';
 
-        parentToInsert.insertBefore(wrapper, referenceNode);
-        wrapper.appendChild(doc.createTextNode('\n  '));
-        wrapper.appendChild(target);
+        var finalNode = wrapper;
+        if (effectiveAlign) {
+          var outerAlignDiv = doc.createElement('div');
+          outerAlignDiv.setAttribute('data-efront-img-align', effectiveAlign);
+          outerAlignDiv.setAttribute('style', 'text-align: ' + effectiveAlign + '; margin: 10px 0 24px 0;');
+          parentToInsert.insertBefore(outerAlignDiv, replaceNode);
 
-        if (captionText) {
-          var captionSpan = doc.createElement('span');
-          captionSpan.setAttribute('style', captionStyle);
-          captionSpan.textContent = captionText;
           wrapper.appendChild(doc.createTextNode('\n  '));
-          wrapper.appendChild(captionSpan);
+          wrapper.appendChild(target);
+          if (captionText) {
+            var capSpanAligned = doc.createElement('span');
+            capSpanAligned.setAttribute('style', captionStyle);
+            capSpanAligned.textContent = captionText;
+            wrapper.appendChild(doc.createTextNode('\n  '));
+            wrapper.appendChild(capSpanAligned);
+          }
+          wrapper.appendChild(doc.createTextNode('\n'));
+
+          outerAlignDiv.appendChild(doc.createTextNode('\n  '));
+          outerAlignDiv.appendChild(wrapper);
+          outerAlignDiv.appendChild(doc.createTextNode('\n'));
+          finalNode = outerAlignDiv;
+        } else {
+          parentToInsert.insertBefore(wrapper, replaceNode);
+          wrapper.appendChild(doc.createTextNode('\n  '));
+          wrapper.appendChild(target);
+          if (captionText) {
+            var captionSpan = doc.createElement('span');
+            captionSpan.setAttribute('style', captionStyle);
+            captionSpan.textContent = captionText;
+            wrapper.appendChild(doc.createTextNode('\n  '));
+            wrapper.appendChild(captionSpan);
+          }
+          wrapper.appendChild(doc.createTextNode('\n'));
         }
 
-        wrapper.appendChild(doc.createTextNode('\n'));
-
-        if (existingWrapper && existingWrapper.parentNode) {
-          existingWrapper.parentNode.removeChild(existingWrapper);
+        if (replaceNode !== target && replaceNode.parentNode) {
+          replaceNode.parentNode.removeChild(replaceNode);
         }
 
-        if (previousOuterHtml !== null && wrapper.outerHTML === previousOuterHtml) {
-          return false;
+        if (previousOuterHtml !== null && finalNode.outerHTML === previousOuterHtml) {
+          return 'unchanged-formatted';
         }
-        return true;
+        return 'modified';
       }
 
       // --- Closing Wish Banner Builder & Idempotent Detector (eFront LMS) ---
@@ -3101,7 +3704,9 @@
         if (!el || el.tagName !== 'DIV') return null;
 
         var attrStyle = el.getAttribute('data-efront-wish');
-        var divStyle = (el.getAttribute('style') || '').toLowerCase();
+        var rawDivStyle = el.getAttribute('style') || '';
+        var divStyle = rawDivStyle.toLowerCase();
+        var divStyleMap = parseStyleMap(rawDivStyle);
         var children = Array.prototype.slice.call(el.children);
 
         var detectedStyle = null;
@@ -3109,10 +3714,14 @@
           detectedStyle = attrStyle;
         } else if (divStyle.indexOf('comic sans ms') !== -1 && hasOnlyWhitespaceOutsideChildren(el)) {
           if (children.length === 1 && children[0].tagName === 'SPAN') {
-            var spanStyle = (children[0].getAttribute('style') || '').toLowerCase();
-            if (spanStyle.indexOf('#3b82f6') !== -1 && spanStyle.indexOf('50px') !== -1) {
+            var rawSpanStyle = children[0].getAttribute('style') || '';
+            var spanStyle = rawSpanStyle.toLowerCase();
+            var spanMap = parseStyleMap(rawSpanStyle);
+            var spanBg = (spanMap['background-color'] || '') + ' ' + (spanMap['background'] || '');
+            var spanBorderTop = (spanMap['border-top'] || '') + ' ' + (spanMap['border-top-color'] || '') + ' ' + rawSpanStyle;
+            if (styleValueHasColor(spanBg, '#3B82F6') && spanStyle.indexOf('50px') !== -1) {
               detectedStyle = 'blue-pill';
-            } else if (spanStyle.indexOf('#fef08a') !== -1 && spanStyle.indexOf('#facc15') !== -1) {
+            } else if (styleValueHasColor(spanBg, '#FEF08A') && styleValueHasColor(spanBorderTop, '#FACC15')) {
               detectedStyle = 'yellow-note';
             }
           } else if (
@@ -3120,11 +3729,13 @@
             children.length <= 2 &&
             children.every(function (c) {
               return c.tagName === 'P';
-            }) &&
-            divStyle.indexOf('#ecfdf5') !== -1 &&
-            divStyle.indexOf('#10b981') !== -1
+            })
           ) {
-            detectedStyle = 'green-card';
+            var divBg = (divStyleMap['background-color'] || '') + ' ' + (divStyleMap['background'] || '');
+            var divBorderTop = (divStyleMap['border-top'] || '') + ' ' + (divStyleMap['border-top-color'] || '') + ' ' + rawDivStyle;
+            if (styleValueHasColor(divBg, '#ECFDF5') && styleValueHasColor(divBorderTop, '#10B981')) {
+              detectedStyle = 'green-card';
+            }
           }
         }
 
@@ -3190,6 +3801,7 @@
               cleanedInnerColors: 0,
               totalImages: 0,
               modifiedImages: 0,
+              alreadyFormattedImages: 0,
               wishStatus: standaloneWish ? 'added' : 'none',
               details: [],
               optionsActive: true
@@ -3203,6 +3815,7 @@
             cleanedInnerColors: 0,
             totalImages: 0,
             modifiedImages: 0,
+            alreadyFormattedImages: 0,
             wishStatus: 'none',
             details: [],
             optionsActive: options.newTab || options.applyColor
@@ -3400,16 +4013,21 @@
 
         // Process images according to either 'all' (global) or 'per-image' configuration
         var modifiedImages = 0;
+        var alreadyFormattedImages = 0;
         var anyImageEffectRequested = false;
 
         if (images.length > 0 && options.imageConfigs) {
           for (var m = 0; m < images.length; m++) {
             var imgEl = images[m];
             var cfg = options.imageConfigs[m];
-            if (cfg && cfg.effect && cfg.effect !== 'none') {
-              anyImageEffectRequested = true;
-              if (applyImageCardToElement(parsed.doc, imgEl, cfg)) {
+            if (cfg) {
+              var imgResult = applyImageCardToElement(parsed.doc, imgEl, cfg);
+              if (imgResult === 'modified') {
                 modifiedImages++;
+                anyImageEffectRequested = true;
+              } else if (imgResult === 'unchanged-formatted') {
+                alreadyFormattedImages++;
+                anyImageEffectRequested = true;
               }
             }
           }
@@ -3494,6 +4112,7 @@
           cleanedInnerColors: cleanedInnerColors,
           totalImages: images.length,
           modifiedImages: modifiedImages,
+          alreadyFormattedImages: alreadyFormattedImages,
           wishStatus: wishStatus,
           details: details,
           optionsActive: optionsActive || anyImageEffectRequested || wishActive || Boolean(wishOpts.removeExisting)
@@ -3690,11 +4309,30 @@
           imgStrong.textContent = imgFoundWord + ' ' + result.totalImages + ' ' + imgNoun;
           statusText.appendChild(imgStrong);
 
-          if (result.modifiedImages > 0) {
-            var imgModWord = result.modifiedImages === 1 ? 'μορφοποιήθηκε' : 'μορφοποιήθηκαν';
+          if (result.modifiedImages > 0 && result.alreadyFormattedImages > 0) {
+            var imgModMixed = result.modifiedImages === 1 ? 'τροποποιήθηκε' : 'τροποποιήθηκαν';
+            var imgReadyMixed = result.alreadyFormattedImages === 1 ? 'ήδη μορφοποιημένη' : 'ήδη μορφοποιημένες';
+            statusText.appendChild(
+              document.createTextNode(
+                ' (' + result.modifiedImages + ' ' + imgModMixed + ', ' + result.alreadyFormattedImages + ' ' + imgReadyMixed + ')'
+              )
+            );
+          } else if (result.modifiedImages > 0) {
+            var imgModWord = result.modifiedImages === 1 ? 'τροποποιήθηκε' : 'τροποποιήθηκαν';
             statusText.appendChild(document.createTextNode(' (' + result.modifiedImages + ' ' + imgModWord + ')'));
+          } else if (result.alreadyFormattedImages > 0) {
+            if (result.alreadyFormattedImages === result.totalImages) {
+              statusText.appendChild(
+                document.createTextNode(
+                  result.totalImages === 1 ? ' (ήδη μορφοποιημένη)' : ' (όλες ήδη μορφοποιημένες)'
+                )
+              );
+            } else {
+              var imgReadyWord = result.alreadyFormattedImages === 1 ? 'ήδη μορφοποιημένη' : 'ήδη μορφοποιημένες';
+              statusText.appendChild(document.createTextNode(' (' + result.alreadyFormattedImages + ' ' + imgReadyWord + ')'));
+            }
           } else {
-            statusText.appendChild(document.createTextNode(' (χωρίς επιλεγμένο εφέ)'));
+            statusText.appendChild(document.createTextNode(' (χωρίς επιλεγμένο εφέ / στοίχιση)'));
           }
 
           if (activeLeftTab !== 'images') {
@@ -4021,6 +4659,51 @@
         var frag = document.createDocumentFragment();
         var meta = getEffectMeta(cfg.effect);
 
+        // Alignment Segmented Control (Proposal 1 — always available, including plain images without card effect)
+        var alignGroup = document.createElement('div');
+        alignGroup.className = 'img-field-group';
+
+        var alignLabel = document.createElement('span');
+        alignLabel.className = 'img-align-label';
+        alignLabel.textContent = 'Στοίχιση';
+        alignGroup.appendChild(alignLabel);
+
+        var alignSeg = document.createElement('div');
+        alignSeg.className = 'img-align-segmented';
+        alignSeg.setAttribute('role', 'radiogroup');
+        alignSeg.setAttribute('aria-label', options.alignAriaLabel || 'Στοίχιση εικόνας');
+
+        var currentAlign = cfg.align || 'default';
+        for (var al = 0; al < IMAGE_ALIGNS.length; al++) {
+          (function (alOpt) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'img-align-btn';
+            btn.setAttribute('role', 'radio');
+            btn.setAttribute('aria-checked', String(currentAlign === alOpt.id));
+            btn.title = alOpt.title;
+
+            if (alOpt.icon) {
+              btn.appendChild(createSvgElement(alOpt.icon));
+            }
+            var lblSpan = document.createElement('span');
+            lblSpan.textContent = alOpt.label;
+            btn.appendChild(lblSpan);
+
+            btn.addEventListener('click', function () {
+              if (cfg.align === alOpt.id) return;
+              cfg.align = alOpt.id;
+              renderImageEffectsPanel();
+              runProcessingOnly();
+            });
+
+            alignSeg.appendChild(btn);
+          })(IMAGE_ALIGNS[al]);
+        }
+
+        alignGroup.appendChild(alignSeg);
+        frag.appendChild(alignGroup);
+
         if (cfg.effect === 'none') {
           return frag;
         }
@@ -4142,10 +4825,11 @@
       function hasAnyActiveImageEffect() {
         if (imageState.detected.length === 0) return false;
         if (imageState.detected.length > 1 && imageState.mode === 'all') {
-          return imageState.global.effect !== 'none';
+          return imageState.global.effect !== 'none' || imageState.global.align !== 'default';
         }
         for (var i = 0; i < imageState.perImage.length; i++) {
-          if (imageState.perImage[i] && imageState.perImage[i].effect !== 'none') {
+          var item = imageState.perImage[i];
+          if (item && (item.effect !== 'none' || (item.align && item.align !== 'default'))) {
             return true;
           }
         }
@@ -4156,13 +4840,57 @@
         resetImagesBtn.hidden = !hasAnyActiveImageEffect();
       }
 
+      function buildDetectedImageSignature(item) {
+        return [
+          item.src,
+          item.alt,
+          item.existingEffect || 'none',
+          item.existingAlign || 'default',
+          item.existingHasBadge ? '1:' + (item.existingBadge || '') : '0',
+          item.existingHasCaption ? '1:' + (item.existingCaption || '') : '0'
+        ].join('||');
+      }
+
+      function createPerImageConfigFromDetected(det, detSig) {
+        var hasExistingCard = Boolean(det.existingEffect && det.existingEffect !== 'none');
+        var effectMeta = getEffectMeta(hasExistingCard ? det.existingEffect : 'none');
+        var defaultBadge = effectMeta.supportsBadge ? effectMeta.defaultBadge : 'ΘΕΩΡΙΑ / ΚΑΝΟΝΑΣ';
+        var defaultCap = det.existingCaption || det.alt || '';
+
+        return {
+          _src: det.src,
+          _detSig: detSig,
+          effect: hasExistingCard ? det.existingEffect : 'none',
+          align: det.existingAlign || 'default',
+          showBadge: hasExistingCard ? Boolean(det.existingHasBadge) : true,
+          badgeText: hasExistingCard
+            ? det.existingHasBadge
+              ? det.existingBadge
+              : defaultBadge
+            : det.existingBadge || 'ΘΕΩΡΙΑ / ΚΑΝΟΝΑΣ',
+          showCaption: hasExistingCard ? Boolean(det.existingHasCaption) : Boolean(defaultCap),
+          captionText: hasExistingCard ? det.existingCaption : defaultCap
+        };
+      }
+
+      function formatDetectedImageSummary(det) {
+        if (!det) return '';
+        var parts = [];
+        if (det.existingEffect && det.existingEffect !== 'none') {
+          parts.push(getEffectMeta(det.existingEffect).name);
+        }
+        if (det.existingAlign && det.existingAlign !== 'default') {
+          var alignLbl = getAlignLabel(det.existingAlign);
+          if (alignLbl) parts.push(alignLbl);
+        }
+        if (!parts.length) return '';
+        return 'Εντοπίστηκε: ' + parts.join(' · ');
+      }
+
       function syncDetectedImagesFromInput(rawHtml) {
         var detected = inspectImagesInHtml(rawHtml);
-        var signature = detected
-          .map(function (item) {
-            return item.src + '||' + item.alt;
-          })
-          .join('###');
+        var perSigs = detected.map(buildDetectedImageSignature);
+        var signature = perSigs.join('###');
 
         if (signature === imageState.lastSignature && detected.length === imageState.detected.length) {
           return false;
@@ -4171,32 +4899,83 @@
         imageState.detected = detected;
         imageState.lastSignature = signature;
 
-        // Rebuild per-image config array while preserving any existing selection for identical index+src
+        // Rebuild per-image config array; preserve user edits only when an image's detected snapshot is unchanged
         var nextPerImage = [];
+        var anyRebuilt = false;
+        var anyPreserved = false;
         for (var i = 0; i < detected.length; i++) {
           var det = detected[i];
+          var detSig = perSigs[i];
           var prev = imageState.perImage[i];
-          if (prev && prev._src === det.src) {
+          if (prev && prev._detSig === detSig) {
             nextPerImage.push(prev);
+            anyPreserved = true;
           } else {
-            var defaultCap = det.existingCaption || det.alt || '';
-            nextPerImage.push({
-              _src: det.src,
-              effect: 'none',
-              showBadge: true,
-              badgeText: det.existingBadge || 'ΘΕΩΡΙΑ / ΚΑΝΟΝΑΣ',
-              showCaption: Boolean(defaultCap),
-              captionText: defaultCap
-            });
+            nextPerImage.push(createPerImageConfigFromDetected(det, detSig));
+            anyRebuilt = true;
           }
         }
         imageState.perImage = nextPerImage;
 
         if (detected.length === 0) {
           imageState.global.effect = 'none';
+          imageState.global.align = 'default';
+          imageState.global.showBadge = true;
+          imageState.global.badgeText = 'ΘΕΩΡΙΑ / ΚΑΝΟΝΑΣ';
           imageState.global.showCaption = false;
           imageState.global.captionText = '';
           imageState.mode = 'all';
+        } else if (anyRebuilt) {
+          var anyDetectedFormatted = detected.some(function (d) {
+            return (d.existingEffect && d.existingEffect !== 'none') || (d.existingAlign && d.existingAlign !== 'default');
+          });
+
+          if (detected.length > 1) {
+            if (anyDetectedFormatted) {
+              var firstCfg = nextPerImage[0];
+              var firstMeta = getEffectMeta(firstCfg.effect);
+              var allMatch = true;
+              for (var k = 1; k < nextPerImage.length; k++) {
+                var c = nextPerImage[k];
+                if (c.effect !== firstCfg.effect || c.align !== firstCfg.align) {
+                  allMatch = false;
+                  break;
+                }
+                if (firstMeta.supportsBadge) {
+                  if (c.showBadge !== firstCfg.showBadge || (c.showBadge && c.badgeText !== firstCfg.badgeText)) {
+                    allMatch = false;
+                    break;
+                  }
+                }
+                if (firstCfg.effect !== 'none' && c.showCaption !== firstCfg.showCaption) {
+                  allMatch = false;
+                  break;
+                }
+              }
+
+              if (allMatch) {
+                imageState.mode = 'all';
+                imageState.global.effect = firstCfg.effect;
+                imageState.global.align = firstCfg.align;
+                imageState.global.showBadge = firstCfg.showBadge;
+                imageState.global.badgeText = firstCfg.badgeText;
+                imageState.global.showCaption = firstCfg.showCaption;
+                // Keep global caption empty so each image preserves its own existingCaption/alt verbatim
+                imageState.global.captionText = '';
+              } else {
+                imageState.mode = 'per-image';
+              }
+            } else if (!anyPreserved) {
+              // Fresh unformatted multi-image paste: reset global defaults
+              imageState.global.effect = 'none';
+              imageState.global.align = 'default';
+              imageState.global.showBadge = true;
+              imageState.global.badgeText = 'ΘΕΩΡΙΑ / ΚΑΝΟΝΑΣ';
+              imageState.global.showCaption = false;
+              imageState.global.captionText = '';
+              imageState.mode = 'all';
+            }
+          }
         }
 
         renderImageEffectsPanel();
@@ -4519,24 +5298,34 @@
               subLabel.title = det.alt || det.src;
               metaBox.appendChild(subLabel);
 
+              var detectedSummary = formatDetectedImageSummary(det);
+              if (detectedSummary) {
+                var detectedNote = document.createElement('span');
+                detectedNote.className = 'img-detected-note';
+                detectedNote.textContent = detectedSummary;
+                detectedNote.title = detectedSummary;
+                metaBox.appendChild(detectedNote);
+              }
+
               identity.appendChild(metaBox);
               rowTop.appendChild(identity);
 
-              if (multi && idx === 0 && cfg.effect !== 'none') {
+              if (multi && idx === 0 && (cfg.effect !== 'none' || (cfg.align && cfg.align !== 'default'))) {
                 var applyAllBtn = document.createElement('button');
                 applyAllBtn.type = 'button';
                 applyAllBtn.className = 'img-apply-all-link';
                 applyAllBtn.textContent = 'Εφαρμογή στυλ σε όλες';
-                applyAllBtn.title = 'Εφαρμόζει το εφέ και την ταμπέλα της #1 σε όλες τις εικόνες διατηρώντας τις λεζάντες τους';
+                applyAllBtn.title = 'Εφαρμόζει το εφέ, τη στοίχιση και την ταμπέλα της #1 σε όλες τις εικόνες διατηρώντας τις λεζάντες τους';
                 applyAllBtn.addEventListener('click', function () {
                   for (var j = 1; j < imageState.perImage.length; j++) {
                     imageState.perImage[j].effect = cfg.effect;
+                    imageState.perImage[j].align = cfg.align || 'default';
                     imageState.perImage[j].showBadge = cfg.showBadge;
                     imageState.perImage[j].badgeText = cfg.badgeText;
                   }
                   renderImageEffectsPanel();
                   runProcessingOnly();
-                  showTemporaryFeedback('Το στυλ της εικόνας #1 εφαρμόστηκε σε όλες τις εικόνες.');
+                  showTemporaryFeedback('Το στυλ και η στοίχιση της εικόνας #1 εφαρμόστηκαν σε όλες τις εικόνες.');
                 });
                 rowTop.appendChild(applyAllBtn);
               }
@@ -4562,7 +5351,8 @@
               controls.appendChild(
                 createEffectDetailControls(cfg, {
                   defaultCaption: det.existingCaption || det.alt || '',
-                  captionPlaceholder: 'Τίτλος / λεζάντα εικόνας...'
+                  captionPlaceholder: 'Τίτλος / λεζάντα εικόνας...',
+                  alignAriaLabel: 'Στοίχιση εικόνας #' + (idx + 1)
                 })
               );
 
@@ -4580,6 +5370,19 @@
         var globalControls = document.createElement('div');
         globalControls.className = 'img-controls-stack';
 
+        var preFormattedCount = imageState.detected.filter(function (d) {
+          return (d.existingEffect && d.existingEffect !== 'none') || (d.existingAlign && d.existingAlign !== 'default');
+        }).length;
+        if (preFormattedCount > 0) {
+          var globalDetectedNote = document.createElement('span');
+          globalDetectedNote.className = 'img-global-detected-note';
+          globalDetectedNote.textContent =
+            preFormattedCount === count
+              ? 'Εντοπίστηκε υπάρχουσα μορφοποίηση και στις ' + count + ' εικόνες — μπορείτε να την αλλάξετε ή να την αφαιρέσετε.'
+              : 'Εντοπίστηκε υπάρχουσα μορφοποίηση σε ' + preFormattedCount + ' από τις ' + count + ' εικόνες.';
+          globalControls.appendChild(globalDetectedNote);
+        }
+
         globalControls.appendChild(
           createVisualEffectDropdown(
             imageState.global.effect,
@@ -4595,7 +5398,8 @@
         globalControls.appendChild(
           createEffectDetailControls(imageState.global, {
             defaultCaption: '',
-            captionPlaceholder: 'Κενό = χρήση alt κάθε εικόνας, ή κοινή λεζάντα...'
+            captionPlaceholder: 'Κενό = χρήση alt κάθε εικόνας, ή κοινή λεζάντα...',
+            alignAriaLabel: 'Κοινή στοίχιση για όλες τις εικόνες'
           })
         );
 
@@ -4615,6 +5419,7 @@
             var capText = g.captionText.trim() ? g.captionText.trim() : det.existingCaption || det.alt || '';
             resolved.push({
               effect: g.effect,
+              align: g.align || 'default',
               showBadge: g.showBadge,
               badgeText: g.badgeText,
               showCaption: g.showCaption && Boolean(capText),
@@ -4629,6 +5434,7 @@
           resolved.push(
             p || {
               effect: 'none',
+              align: 'default',
               showBadge: false,
               badgeText: '',
               showCaption: false,
@@ -4829,6 +5635,7 @@
         imageState.perImage = [];
         imageState.global = {
           effect: 'none',
+          align: 'default',
           showBadge: true,
           badgeText: 'ΘΕΩΡΙΑ / ΚΑΝΟΝΑΣ',
           showCaption: false,
@@ -4849,6 +5656,19 @@
 
       imgModeAllBtn.addEventListener('click', function () {
         if (imageState.mode === 'all') return;
+        if (
+          imageState.global.effect === 'none' &&
+          imageState.global.align === 'default' &&
+          imageState.perImage.length > 0 &&
+          (imageState.perImage[0].effect !== 'none' || imageState.perImage[0].align !== 'default')
+        ) {
+          imageState.global.effect = imageState.perImage[0].effect;
+          imageState.global.align = imageState.perImage[0].align || 'default';
+          imageState.global.showBadge = imageState.perImage[0].showBadge;
+          imageState.global.badgeText = imageState.perImage[0].badgeText;
+          imageState.global.showCaption = imageState.perImage[0].showCaption;
+          imageState.global.captionText = '';
+        }
         imageState.mode = 'all';
         renderImageEffectsPanel();
         runProcessingOnly();
@@ -4856,14 +5676,15 @@
 
       imgModePerBtn.addEventListener('click', function () {
         if (imageState.mode === 'per-image') return;
-        // Seed per-image configs from active global effect if none were customized yet
+        // Seed per-image configs from active global effect/alignment if none were customized yet
         var anyPerActive = imageState.perImage.some(function (cfg) {
-          return cfg.effect !== 'none';
+          return cfg.effect !== 'none' || (cfg.align && cfg.align !== 'default');
         });
-        if (!anyPerActive && imageState.global.effect !== 'none') {
+        if (!anyPerActive && (imageState.global.effect !== 'none' || imageState.global.align !== 'default')) {
           for (var i = 0; i < imageState.perImage.length; i++) {
             var det = imageState.detected[i];
             imageState.perImage[i].effect = imageState.global.effect;
+            imageState.perImage[i].align = imageState.global.align || 'default';
             imageState.perImage[i].showBadge = imageState.global.showBadge;
             imageState.perImage[i].badgeText = imageState.global.badgeText;
             imageState.perImage[i].showCaption = imageState.global.showCaption;
@@ -4881,10 +5702,12 @@
 
       resetImagesBtn.addEventListener('click', function () {
         imageState.global.effect = 'none';
+        imageState.global.align = 'default';
         imageState.global.showCaption = false;
         imageState.global.captionText = '';
         for (var i = 0; i < imageState.perImage.length; i++) {
           imageState.perImage[i].effect = 'none';
+          imageState.perImage[i].align = 'default';
         }
         renderImageEffectsPanel();
         runProcessingOnly();
