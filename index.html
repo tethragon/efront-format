@@ -2224,7 +2224,7 @@
               <div class="wish-section">
                 <span class="wish-section-label">Διακοσμητικά σύμβολα</span>
                 <div id="wishSymbolsRow" class="wish-symbols-row" role="radiogroup" aria-label="Διακοσμητικά σύμβολα ευχής">
-                  <button type="button" class="wish-preset-btn is-active" role="radio" aria-checked="true" data-wish-symbol="auto">Αυτόματα (★ / ✦)</button>
+                  <button type="button" class="wish-preset-btn is-active" role="radio" aria-checked="true" data-wish-symbol="auto">Αυτόματα (✦)</button>
                   <button type="button" class="wish-preset-btn" role="radio" aria-checked="false" data-wish-symbol="star">★ Αστέρια</button>
                   <button type="button" class="wish-preset-btn" role="radio" aria-checked="false" data-wish-symbol="diamond">✦ Διαμαντάκια</button>
                   <button type="button" class="wish-preset-btn" role="radio" aria-checked="false" data-wish-symbol="none">Χωρίς</button>
@@ -3609,7 +3609,7 @@
         if (symbolMode === 'none') return '';
         if (symbolMode === 'star') return '★';
         if (symbolMode === 'diamond') return '✦';
-        return styleId === 'yellow-note' ? '✦' : '★';
+        return '✦';
       }
 
       function formatWishMainText(mainText, styleId, symbolMode) {
